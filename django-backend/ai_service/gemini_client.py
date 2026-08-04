@@ -1,0 +1,215 @@
+import requests
+import json
+
+import os
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={GEMINI_API_KEY}"
+
+def career_copilot_chat(question, context):
+    prompt = (
+        f"You are an expert career coach AI assistant. "
+        f"Candidate context: {context}. "
+        f"User question: {question}. "
+        f"Give a helpful, specific, actionable answer. "
+        f"Return your answer strictly as a raw JSON object, without any markdown formatting or backticks. "
+        f"The JSON object must contain exactly one key: 'reply', and its value must be your response as a string."
+    )
+    
+    payload = {
+        "contents": [{
+            "parts": [{"text": prompt}]
+        }],
+        "generationConfig": {
+            "temperature": 0.5,
+            "responseMimeType": "application/json"
+        }
+    }
+    
+    try:
+        response = requests.post(GEMINI_URL, json=payload, timeout=30)
+        if response.status_code == 200:
+            data = response.json()
+            try:
+                text = data['candidates'][0]['content']['parts'][0]['text']
+                return text
+            except (KeyError, IndexError):
+                return '{"error": "Invalid response structure from Gemini", "reply": "AI model error, please try again."}'
+        else:
+            print("Gemini API Error:", response.text)
+            err_msg = response.text.replace('"', "'").replace('\n', ' ')
+            return f'{{"error": "Gemini API error", "reply": "AI Error ({response.status_code}): {err_msg}"}}'
+    except requests.exceptions.RequestException as e:
+        return f'{{"error": "{str(e)}", "reply": "Connection error to Gemini."}}'
+
+def get_interview_questions(skills, role):
+    prompt = (
+        f"You are an expert technical interviewer for a {role} position. Candidate skills: {skills}. "
+        f"Return ONLY a JSON object with keys: "
+        f"'hr_questions' (array of 3 HR/behavioral question strings) and "
+        f"'technical_questions' (array of 3 technical question strings)."
+    )
+    
+    payload = {
+        "contents": [{
+            "parts": [{"text": prompt}]
+        }],
+        "generationConfig": {
+            "temperature": 0.5,
+            "responseMimeType": "application/json"
+        }
+    }
+    
+    try:
+        response = requests.post(GEMINI_URL, json=payload, timeout=30)
+        if response.status_code == 200:
+            data = response.json()
+            try:
+                text = data['candidates'][0]['content']['parts'][0]['text']
+                return text
+            except (KeyError, IndexError):
+                return '{"error": "Invalid response", "hr_questions": [], "technical_questions": []}'
+        else:
+            return '{"error": "API error", "hr_questions": [], "technical_questions": []}'
+    except requests.exceptions.RequestException:
+        return '{"error": "Connection error", "hr_questions": [], "technical_questions": []}'
+
+def get_resume_improvement_suggestions(profile, pipeline_results):
+    resume_category = profile.resume_category
+    ats_score = profile.ats_score
+    placement_readiness = profile.placement_readiness
+    skills = ", ".join(profile.skills) if profile.skills else "None"
+    
+    education = []
+    for ed in profile.educations.all():
+        education.append(f"{ed.degree} in {ed.branch} from {ed.college_name}")
+    education_str = "; ".join(education) if education else "None"
+    
+    projects = []
+    for pr in profile.projects.all():
+        projects.append(f"{pr.project_name} ({', '.join(pr.tech_stack) if isinstance(pr.tech_stack, list) else pr.tech_stack})")
+    projects_str = "; ".join(projects) if projects else "None"
+    
+    experience = profile.resume_text[:2000] if profile.resume_text else "None"
+    
+    certifications = []
+    for cert in profile.certifications.all():
+        certifications.append(cert.name)
+    certifications_str = "; ".join(certifications) if certifications else "None"
+    
+    github_repos = profile.github_repos
+    github_stars = profile.github_stars
+    github_languages = ", ".join(profile.github_languages) if profile.github_languages else "None"
+    missing_keywords = "None"
+    
+    prompt = f"""You are an expert AI Resume Reviewer and Senior Technical Recruiter.
+
+Your task is to analyze the candidate's resume using the extracted information provided below.
+
+Do NOT calculate ATS score.
+Do NOT guess skills that are already present.
+Use only the provided information.
+
+Input:
+
+Resume Category:
+{resume_category}
+
+ATS Score:
+{ats_score}
+
+Placement Readiness:
+{placement_readiness}
+
+Extracted Skills:
+{skills}
+
+Education:
+{education_str}
+
+Projects:
+{projects_str}
+
+Experience:
+{experience}
+
+Certifications:
+{certifications_str}
+
+GitHub Statistics:
+Repositories: {github_repos}
+Stars: {github_stars}
+Languages: {github_languages}
+
+Missing Keywords:
+{missing_keywords}
+
+Return ONLY valid JSON.
+
+{{
+  "improvement_suggestions":[
+    {{
+      "title":"",
+      "priority":"High | Medium | Low",
+      "reason":"",
+      "recommendation":"",
+      "impact":""
+    }}
+  ]
+}}
+
+Rules:
+
+- Generate 5-8 suggestions.
+- Suggestions must be personalized.
+- Prioritize the most important improvements first.
+- Each recommendation should be practical and actionable.
+- Do not repeat suggestions.
+- Keep each recommendation under 60 words.
+- Return JSON only."""
+    
+    payload = {
+        "contents": [{
+            "parts": [{"text": prompt}]
+        }],
+        "generationConfig": {
+            "temperature": 0.5,
+            "responseMimeType": "application/json"
+        }
+    }
+    
+    try:
+        response = requests.post(GEMINI_URL, json=payload, timeout=45)
+        if response.status_code == 200:
+            data = response.json()
+            try:
+                return data['candidates'][0]['content']['parts'][0]['text']
+            except (KeyError, IndexError):
+                return '{"improvement_suggestions": []}'
+        else:
+            return '{"improvement_suggestions": []}'
+    except requests.exceptions.RequestException:
+        return '{"improvement_suggestions": []}'
+
+def parse_search_query(query):
+    prompt = (
+        f"You are an AI search assistant for a recruiter. "
+        f"Parse the following natural language search query into structured JSON filters. "
+        f"Query: '{query}' "
+        f"Extract any mentioned skills, location, min_experience (in years as string or integer), "
+        f"and target_role. Return ONLY a valid JSON object with keys: "
+        f"'skills' (array of strings), 'location' (string), 'experience' (string), 'role' (string). "
+        f"If a field is not mentioned, return empty string or empty array."
+    )
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"}
+    }
+    try:
+        response = requests.post(GEMINI_URL, json=payload, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            return data['candidates'][0]['content']['parts'][0]['text']
+    except Exception as e:
+        pass
+    return '{"skills": [], "location": "", "experience": "", "role": ""}'

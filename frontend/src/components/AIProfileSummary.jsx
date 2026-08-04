@@ -1,40 +1,61 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { profileService } from '../services/api';
 
 export default function AIProfileSummary({ candidate }) {
+  const [summary, setSummary] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!candidate?.id) return;
+    
+    let isMounted = true;
+    setLoading(true);
+    
+    profileService.getAiSummary(candidate.id)
+      .then(res => {
+        if (isMounted) {
+          setSummary(res.data);
+          setLoading(false);
+        }
+      })
+      .catch(err => {
+        console.error("Failed to fetch AI summary", err);
+        if (isMounted) {
+          setError("Failed to generate AI summary.");
+          setLoading(false);
+        }
+      });
+      
+    return () => { isMounted = false; };
+  }, [candidate?.id]);
+
   if (!candidate) return null;
 
-  // Mocking detailed analytical data based on candidate stats
-  const strengths = (candidate.skills || []).slice(0, 3).map(s => `Strong foundation in ${s}`);
-  if (candidate.match_score > 85) strengths.push('Excellent overall semantic match for role');
-  if (candidate.ats_score > 85) strengths.push('Highly structured, ATS-compliant resume formatting');
-
-  const weaknesses = [];
-  if (candidate.placement_readiness < 80) weaknesses.push('May require additional interview preparation');
-  if (candidate.github_repos < 10) weaknesses.push('Limited recent open-source footprint');
-  if (weaknesses.length === 0) weaknesses.push('Lacks recent quantifiable metrics in latest role');
-
-  const techSkills = candidate.skills || [];
-  const softSkills = ['Communication', 'Team Collaboration', 'Problem Solving', 'Adaptability'];
-
-  const suitableRoles = [candidate.title || 'Software Engineer', 'Technical Lead', 'Backend Developer'];
+  if (loading) {
+    return (
+      <div className="bg-dark-card border border-dark-border rounded-xl p-6 flex flex-col items-center justify-center min-h-[400px]">
+        <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p className="text-gray-400">Generating comprehensive AI summary...</p>
+      </div>
+    );
+  }
   
-  const riskFactors = [];
-  if (candidate.ats_score < 75) riskFactors.push('Resume formatting may fail stringent ATS parsers.');
-  if (candidate.placement_readiness < 70) riskFactors.push('Communication skills flag in readiness assessment.');
-  if (riskFactors.length === 0) riskFactors.push('Slightly higher salary expectation than standard budget.');
+  if (error || !summary) {
+    return (
+      <div className="bg-dark-card border border-dark-border rounded-xl p-6 flex flex-col items-center justify-center min-h-[200px]">
+        <p className="text-red-400">{error || "Summary not available."}</p>
+      </div>
+    );
+  }
 
-  const interviewFocus = [
-    'Deep dive into system design capabilities',
-    `Assess hands-on proficiency with ${techSkills[0] || 'core stack'}`,
-    'Evaluate behavioral fit within cross-functional teams'
-  ];
+  const { strengths = [], weaknesses = [], soft_skills = [], suitable_roles = [], risk_factors = [], interview_focus = [], executive_summary = "", recommendation_status = "MAYBE" } = summary;
 
   // Final Recommendation Logic
-  let recBadge = { text: 'MAYBE', color: 'bg-yellow-500/20 text-yellow-500 border-yellow-500/30' };
-  const avgScore = (candidate.match_score + candidate.ats_score + candidate.placement_readiness) / 3;
-  if (avgScore >= 85) {
+  let recBadge = { text: recommendation_status.toUpperCase(), color: 'bg-yellow-500/20 text-yellow-500 border-yellow-500/30' };
+  if (recommendation_status.toUpperCase() === 'HIRE') {
     recBadge = { text: 'HIRE', color: 'bg-green-500/20 text-green-500 border-green-500/30' };
-  } else if (avgScore < 70) {
+  } else if (recommendation_status.toUpperCase() === 'REJECT') {
     recBadge = { text: 'REJECT', color: 'bg-red-500/20 text-red-500 border-red-500/30' };
   }
 
@@ -57,7 +78,7 @@ export default function AIProfileSummary({ candidate }) {
           <div className="absolute top-2 right-2 text-primary-500/10">
             <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
           </div>
-          <p className="relative z-10">{candidate.bio}</p>
+          <p className="relative z-10">{executive_summary}</p>
         </div>
 
         {/* 2-Col Grid for Lists */}
@@ -96,13 +117,13 @@ export default function AIProfileSummary({ candidate }) {
           <div>
             <h4 className="text-sm font-bold text-gray-400 mb-2">Technical Skills</h4>
             <div className="flex flex-wrap gap-1.5">
-              {techSkills.map(s => <span key={s} className="px-2 py-0.5 bg-dark-hover border border-dark-border text-gray-300 text-xs rounded">{s}</span>)}
+              {(candidate?.skills || []).map(s => <span key={s} className="px-2 py-0.5 bg-dark-hover border border-dark-border text-gray-300 text-xs rounded">{s}</span>)}
             </div>
           </div>
           <div>
             <h4 className="text-sm font-bold text-gray-400 mb-2">Soft Skills (Inferred)</h4>
             <div className="flex flex-wrap gap-1.5">
-              {softSkills.map(s => <span key={s} className="px-2 py-0.5 bg-primary-900/30 border border-primary-500/30 text-primary-300 text-xs rounded">{s}</span>)}
+              {soft_skills.map(s => <span key={s} className="px-2 py-0.5 bg-primary-900/30 border border-primary-500/30 text-primary-300 text-xs rounded">{s}</span>)}
             </div>
           </div>
         </div>
@@ -112,7 +133,7 @@ export default function AIProfileSummary({ candidate }) {
           <div>
             <h4 className="text-sm font-bold text-gray-400 mb-2">Suitable Roles</h4>
             <ul className="list-disc pl-4 text-sm text-gray-300 space-y-1">
-              {suitableRoles.map((r, i) => <li key={i}>{r}</li>)}
+              {suitable_roles.map((r, i) => <li key={i}>{r}</li>)}
             </ul>
           </div>
           <div>
@@ -131,7 +152,7 @@ export default function AIProfileSummary({ candidate }) {
               Interview Focus
             </h4>
             <ul className="space-y-2">
-              {interviewFocus.map((f, i) => (
+              {interview_focus.map((f, i) => (
                 <li key={i} className="flex items-start text-xs text-gray-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mr-2 mt-1.5 flex-shrink-0"></span>
                   {f}
@@ -146,7 +167,7 @@ export default function AIProfileSummary({ candidate }) {
               Risk Factors
             </h4>
             <ul className="space-y-2">
-              {riskFactors.map((r, i) => (
+              {risk_factors.map((r, i) => (
                 <li key={i} className="flex items-start text-xs text-gray-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-red-500 mr-2 mt-1.5 flex-shrink-0"></span>
                   {r}

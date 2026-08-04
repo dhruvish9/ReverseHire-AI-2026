@@ -4,14 +4,14 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
 export default function CompanyProfilePage() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [activeTab, setActiveTab] = useState('details');
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
   
   // State for form
   const [formData, setFormData] = useState({
-    name: '', logo: '', cover_banner: '', description: '',
+    name: '', logo: null, cover_banner: '', description: '',
     industry: '', size: '11-50', founded_year: '',
     website: '', linkedin_page: '', headquarters: ''
   });
@@ -23,13 +23,13 @@ export default function CompanyProfilePage() {
   const [inviteRole, setInviteRole] = useState('recruiter');
 
   useEffect(() => {
-    if (user?.profile?.company) {
-      fetchCompanyData(user.profile.company);
+    if (profile?.company) {
+      fetchCompanyData(profile.company);
       fetchTeamData();
     } else {
       setLoading(false);
     }
-  }, [user]);
+  }, [profile]);
 
   const fetchCompanyData = async (companyId) => {
     try {
@@ -65,16 +65,27 @@ export default function CompanyProfilePage() {
   const handleSaveDetails = async (e) => {
     e.preventDefault();
     try {
-      const dataToSave = { ...formData };
-      ['logo', 'cover_banner', 'website', 'linkedin_page'].forEach(field => {
-        if (dataToSave[field] === "") {
-          delete dataToSave[field];
-        } else if (dataToSave[field]) {
-          dataToSave[field] = formatUrl(dataToSave[field]);
+      const dataToSave = new FormData();
+      Object.keys(formData).forEach(key => {
+        if (key === 'logo' && formData[key] instanceof File) {
+          dataToSave.append('logo', formData[key]);
+        } else if (key === 'logo' && typeof formData[key] === 'string') {
+          // If it's a URL, don't re-upload it as string unless the backend accepts URL strings for ImageFields.
+          // Since it's an ImageField, we should omit it if it hasn't changed.
+        } else if (key === 'founded_year' && formData[key] === "") {
+          // omit
+        } else if (['cover_banner', 'website', 'linkedin_page'].includes(key)) {
+          if (formData[key] !== "" && formData[key] != null) {
+            dataToSave.append(key, formatUrl(formData[key]));
+          }
+        } else if (formData[key] != null) {
+          dataToSave.append(key, formData[key]);
         }
       });
       
-      const res = await api.put(`/companies/${company.id}/`, dataToSave);
+      const res = await api.put(`/companies/${company.id}/`, dataToSave, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
       setCompany(res.data);
       alert('Company details updated successfully!');
     } catch (err) {
@@ -104,19 +115,28 @@ export default function CompanyProfilePage() {
   const handleCreateCompany = async (e) => {
     e.preventDefault();
     try {
-      const dataToSave = { ...formData };
-      ['logo', 'cover_banner', 'website', 'linkedin_page'].forEach(field => {
-        if (dataToSave[field] === "") {
-          delete dataToSave[field];
-        } else if (dataToSave[field]) {
-          dataToSave[field] = formatUrl(dataToSave[field]);
+      const dataToSave = new FormData();
+      Object.keys(formData).forEach(key => {
+        if (key === 'logo' && formData[key] instanceof File) {
+          dataToSave.append('logo', formData[key]);
+        } else if (key === 'logo' && typeof formData[key] === 'string') {
+          // Ignore string URL for logo
+        } else if (key === 'founded_year' && formData[key] === "") {
+          // omit
+        } else if (['cover_banner', 'website', 'linkedin_page'].includes(key)) {
+          if (formData[key] !== "" && formData[key] != null) {
+            dataToSave.append(key, formatUrl(formData[key]));
+          }
+        } else if (formData[key] != null) {
+          dataToSave.append(key, formData[key]);
         }
       });
       
-      const res = await api.post('/companies/', dataToSave);
+      const res = await api.post('/companies/', dataToSave, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
       setCompany(res.data);
-      // We also need to refresh the auth context to show the user now has a company
-      window.location.reload(); 
+      window.location.href = '/recruiter-dashboard';
     } catch (err) {
       alert('Error creating company. Check the console for details.');
       console.error(err.response?.data || err);
@@ -130,14 +150,26 @@ export default function CompanyProfilePage() {
         <p className="text-gray-400 mb-6">You need to set up your company profile before accessing the recruiter dashboard and inviting candidates.</p>
         
         <form onSubmit={handleCreateCompany} className="space-y-6">
+          <div className="flex items-center gap-6 mb-6">
+            <div className="w-24 h-24 shrink-0 bg-dark-bg border border-dark-border rounded-xl flex items-center justify-center overflow-hidden">
+              {formData.logo instanceof File ? (
+                <img src={URL.createObjectURL(formData.logo)} alt="Logo preview" className="w-full h-full object-cover" />
+              ) : formData.logo ? (
+                <img src={formData.logo} alt="Logo preview" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-gray-500 text-sm">No Logo</span>
+              )}
+            </div>
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-300 mb-1">Company Logo</label>
+              <input type="file" accept="image/*" onChange={e => setFormData({...formData, logo: e.target.files[0]})} className="input-field w-full p-2" />
+            </div>
+          </div>
+          
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">Company Name *</label>
               <input type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="input-field w-full" required />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Industry</label>
-              <input type="text" value={formData.industry} onChange={e => setFormData({...formData, industry: e.target.value})} className="input-field w-full" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">Headquarters (Location)</label>
@@ -152,6 +184,18 @@ export default function CompanyProfilePage() {
                 <option value="201-500">201-500 employees</option>
                 <option value="501+">501+ employees</option>
               </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Industry</label>
+              <input type="text" value={formData.industry} onChange={e => setFormData({...formData, industry: e.target.value})} className="input-field w-full" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Website URL</label>
+              <input type="url" value={formData.website || ''} onChange={e => setFormData({...formData, website: e.target.value})} className="input-field w-full" placeholder="https://example.com" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">LinkedIn URL</label>
+              <input type="url" value={formData.linkedin_page || ''} onChange={e => setFormData({...formData, linkedin_page: e.target.value})} className="input-field w-full" placeholder="https://linkedin.com/company/..." />
             </div>
           </div>
           <div>
@@ -177,7 +221,7 @@ export default function CompanyProfilePage() {
           <div className="absolute -bottom-10 left-8">
             <div className="w-24 h-24 rounded-xl border-4 border-dark-bg bg-dark-card flex items-center justify-center overflow-hidden">
               {company.logo ? (
-                <img src={company.logo} alt="Logo" className="w-full h-full object-cover" />
+                <img src={company.logo.startsWith('http') ? company.logo : `http://localhost:8000${company.logo}`} alt="Logo" className="w-full h-full object-cover" />
               ) : (
                 <span className="text-3xl font-bold text-gray-400">{company.name.charAt(0)}</span>
               )}
@@ -221,8 +265,15 @@ export default function CompanyProfilePage() {
                 <input type="text" value={formData.industry} onChange={e => setFormData({...formData, industry: e.target.value})} className="input-field w-full" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Logo URL</label>
-                <input type="url" value={formData.logo || ''} onChange={e => setFormData({...formData, logo: e.target.value})} className="input-field w-full" />
+                <label className="block text-sm font-medium text-gray-300 mb-1">Logo</label>
+                <div className="flex items-center gap-3">
+                  <input type="file" accept="image/*" onChange={e => setFormData({...formData, logo: e.target.files[0]})} className="input-field w-full p-1" />
+                  {(formData.logo instanceof File || (typeof formData.logo === 'string' && formData.logo)) && (
+                    <div className="w-10 h-10 shrink-0 bg-dark-bg border border-dark-border rounded flex items-center justify-center overflow-hidden">
+                      <img src={formData.logo instanceof File ? URL.createObjectURL(formData.logo) : (formData.logo.startsWith('http') ? formData.logo : `http://localhost:8000${formData.logo}`)} alt="Logo preview" className="w-full h-full object-cover" />
+                    </div>
+                  )}
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-1">Cover Banner URL</label>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import DashboardLayout from '../components/DashboardLayout';
+import RecruiterLayout from '../components/RecruiterLayout';
 import { useAuth } from '../context/AuthContext';
 import { Settings, Moon, Sun, Monitor, Bell, Shield, LogOut, Trash2 } from 'lucide-react';
 
@@ -31,8 +32,10 @@ export default function SettingsPage() {
     }
   };
 
+  const Layout = user?.role === 'recruiter' ? RecruiterLayout : DashboardLayout;
+
   return (
-    <DashboardLayout>
+    <Layout>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-4xl mx-auto space-y-8">
         
         <div>
@@ -135,6 +138,6 @@ export default function SettingsPage() {
           </div>
         </div>
       </motion.div>
-    </DashboardLayout>
+    </Layout>
   );
 }

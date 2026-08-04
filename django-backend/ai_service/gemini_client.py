@@ -213,3 +213,72 @@ def parse_search_query(query):
     except Exception as e:
         pass
     return '{"skills": [], "location": "", "experience": "", "role": ""}'
+
+def generate_candidate_ai_summary(candidate_data):
+    prompt = f"""You are an expert technical recruiter AI. Analyze this candidate's profile and generate a JSON summary.
+Candidate Data: {candidate_data}
+
+Return ONLY valid JSON in this exact structure:
+{{
+  "executive_summary": "A 2-3 sentence overview of the candidate.",
+  "strengths": ["Strength 1", "Strength 2", "Strength 3"],
+  "weaknesses": ["Weakness 1", "Weakness 2", "Weakness 3"],
+  "soft_skills": ["Skill 1", "Skill 2"],
+  "suitable_roles": ["Role 1", "Role 2"],
+  "risk_factors": ["Risk 1", "Risk 2"],
+  "interview_focus": ["Focus 1", "Focus 2", "Focus 3"],
+  "recommendation_status": "HIRE"
+}}
+"""
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"}
+    }
+    try:
+        response = requests.post(GEMINI_URL, json=payload, timeout=30)
+        if response.status_code == 200:
+            return response.json()['candidates'][0]['content']['parts'][0]['text']
+    except Exception as e:
+        pass
+    
+    return json.dumps({
+        "executive_summary": "Summary could not be generated.",
+        "strengths": ["Data unavailable"],
+        "weaknesses": ["Data unavailable"],
+        "soft_skills": ["Data unavailable"],
+        "suitable_roles": ["Data unavailable"],
+        "risk_factors": ["Data unavailable"],
+        "interview_focus": ["Data unavailable"],
+        "recommendation_status": "MAYBE"
+    })
+
+def generate_job_description(title):
+    prompt = f"""You are an expert tech recruiter. Generate 3 distinct job description options for a '{title}'. 
+    Format your response as a valid JSON array of exactly 3 objects. 
+    Each object must have exactly these keys: 'option_title' (e.g. 'Option 1: Technical Focus'), 'description', 'responsibilities', 'requirements', 'preferred_qualifications', 'skills' (array of strings)."""
+    
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"}
+    }
+    
+    try:
+        response = requests.post(GEMINI_URL, json=payload, timeout=45)
+        if response.status_code == 200:
+            return response.json()['candidates'][0]['content']['parts'][0]['text']
+    except Exception as e:
+        print("Gemini API error in generate_job_description:", e)
+        pass
+    
+    # Fallback data if API fails
+    fallback = [
+        {
+            "option_title": "Option 1: Standard",
+            "description": f"We are looking for an innovative {title} to join our fast-growing engineering team. You will be responsible for designing, developing, and maintaining high-performance, scalable systems that power our core products.",
+            "responsibilities": "- Architect and develop scalable applications\n- Collaborate with cross-functional teams to define and ship new features\n- Write clean, maintainable, and well-tested code",
+            "requirements": "- 3+ years of professional software development experience\n- Strong proficiency with modern programming paradigms and best practices",
+            "preferred_qualifications": "- Experience with cloud platforms (AWS, GCP, or Azure)\n- Familiarity with CI/CD pipelines",
+            "skills": ["Agile", "REST APIs", "Git"]
+        }
+    ]
+    return json.dumps(fallback)

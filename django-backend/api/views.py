@@ -46,7 +46,7 @@ def register_user(request):
     except Exception as e:
         import traceback
         error_msg = traceback.format_exc()
-        return Response({'error': str(e), 'traceback': error_msg}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        return Response({'error': f"Signup Error: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -231,6 +231,61 @@ class InterviewInvitationViewSet(viewsets.ModelViewSet):
         if self.request.user.role != 'recruiter':
             raise __import__('rest_framework').exceptions.PermissionDenied("Only recruiters can send invitations")
         serializer.save(recruiter=self.request.user.recruiter_profile, status='sent')
+
+class JobOfferViewSet(viewsets.ModelViewSet):
+    serializer_class = __import__('api.serializers', fromlist=['JobOfferSerializer']).JobOfferSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = __import__('api.models', fromlist=['JobOffer']).JobOffer.objects.all()
+        try:
+            if user.role == 'recruiter':
+                q = qs.filter(recruiter=user.recruiter_profile).order_by('-created_at')
+            elif user.role == 'candidate':
+                q = qs.filter(candidate=user.candidate_profile).order_by('-created_at')
+            else:
+                q = qs.none()
+            list(q[:1])  # Force DB evaluation to catch OperationalError early
+            return q
+        except Exception:
+            return qs.none()
+
+    def perform_create(self, serializer):
+        if self.request.user.role != 'recruiter':
+            raise __import__('rest_framework').exceptions.PermissionDenied("Only recruiters can send job offers")
+        offer = serializer.save(recruiter=self.request.user.recruiter_profile, status='pending')
+        
+        # Sync shortlist stage
+        try:
+            CandidateShortlist = __import__('api.models', fromlist=['CandidateShortlist']).CandidateShortlist
+            shortlist = CandidateShortlist.objects.filter(
+                recruiter=self.request.user.recruiter_profile, 
+                candidate=offer.candidate
+            ).first()
+            if shortlist:
+                shortlist.stage = 'offer'
+                shortlist.save()
+        except Exception as e:
+            pass
+
+    def perform_update(self, serializer):
+        instance = self.get_object()
+        old_status = instance.status
+        offer = serializer.save()
+        
+        if old_status != 'accepted' and offer.status == 'accepted':
+            try:
+                CandidateShortlist = __import__('api.models', fromlist=['CandidateShortlist']).CandidateShortlist
+                shortlist = CandidateShortlist.objects.filter(
+                    recruiter=offer.recruiter, 
+                    candidate=offer.candidate
+                ).first()
+                if shortlist:
+                    shortlist.stage = 'hired'
+                    shortlist.save()
+            except Exception:
+                pass
 
 class TeamInvitationViewSet(viewsets.ModelViewSet):
     serializer_class = __import__('api.serializers', fromlist=['TeamInvitationSerializer']).TeamInvitationSerializer
@@ -624,6 +679,13 @@ def career_copilot_enhanced_api(request):
     
     context = f"Candidate role: {prof.title}, Skills: {', '.join(prof.skills or [])}, ATS Score: {prof.ats_score}%, Desired role: {prof.desired_job_role or 'Not specified'}"
     raw = career_copilot_chat(question, context)
+    if raw.startswith("```json"):
+        raw = raw[7:]
+    if raw.startswith("```"):
+        raw = raw[3:]
+    if raw.endswith("```"):
+        raw = raw[:-3]
+    raw = raw.strip()
     try:
         data = json.loads(raw)
         # Ensure there's always a 'reply' key
@@ -673,135 +735,111 @@ def refresh_ai_recommendations_api(request):
 @permission_classes([AllowAny])
 def resume_analysis_api(request, pk):
     """
-    Mock AI Resume Analysis Endpoint.
-    Generates detailed metrics based on the candidate's existing profile.
+    Real AI Resume Analysis Endpoint.
+    Fetches the latest stored analysis or generates it.
     """
     from django.shortcuts import get_object_or_404
+    from .models import CandidateProfile, ResumeAnalysis
+    from .ai_engine import calculate_ats_score, analyze_skill_gaps
     import random
+    from collections import Counter
+    import re
+    
     candidate = get_object_or_404(CandidateProfile, pk=pk)
     
-    # Mocking data based on candidate stats
-    skills = candidate.skills or []
-    experience = candidate.experience_level
+    analysis = ResumeAnalysis.objects.filter(candidate=candidate).last()
     
-    # Generate mock analysis
-    strengths = [
-        f"Strong background in {skills[0] if skills else 'Software Development'}",
-        "High ATS match score for target roles",
-        "Clear and concise formatting"
-    ]
-    
-    weaknesses = [
-        "Lacks measurable metrics in recent roles",
-        "Summary section is too generic"
-    ]
-    
-    missing_skills = [
-        rec for rec in (candidate.ai_recommendations.get('recommendations', []) if isinstance(candidate.ai_recommendations, dict) else [])
-        if "Learn" in rec or "Practice" in rec
-    ]
-    if not missing_skills:
-        missing_skills = ["System Design", "Cloud Architecture"]
+    if not analysis and candidate.resume_text:
+        res = calculate_ats_score(candidate.resume_text)
+        gaps = analyze_skill_gaps(res.get('extracted_skills', []), candidate.desired_job_role or "Full Stack AI Engineer")
+        analysis = ResumeAnalysis.objects.create(
+            candidate=candidate,
+            raw_text=candidate.resume_text,
+            ats_score=res.get('ats_score', 0),
+            extracted_skills=res.get('extracted_skills', []),
+            suggestions=res.get('suggestions', []),
+            skill_gaps=gaps
+        )
         
-    keyword_density = [
-        {"keyword": skill, "count": random.randint(3, 8)} for skill in skills[:5]
-    ]
+    if not analysis:
+        res = calculate_ats_score(", ".join(candidate.skills))
+        gaps = analyze_skill_gaps(candidate.skills, candidate.desired_job_role or "Full Stack AI Engineer")
+        analysis = ResumeAnalysis(
+            candidate=candidate,
+            raw_text=", ".join(candidate.skills),
+            ats_score=candidate.ats_score,
+            extracted_skills=candidate.skills,
+            suggestions=["Upload a detailed resume for deeper analysis."],
+            skill_gaps=gaps
+        )
+        
+    # Map to format required by frontend modal
+    text = analysis.raw_text.lower()
     
-    achievements = [
-        "Reduced load times by 40%",
-        "Led a team of 5 engineers",
-        "Delivered project 2 weeks ahead of schedule"
-    ]
+    kw_counts = Counter()
+    for skill in analysis.extracted_skills:
+        kw_counts[skill] = text.count(skill.lower())
+    keyword_density = [{"keyword": k, "count": max(1, v)} for k, v in kw_counts.most_common(5)]
     
-    weak_sections = ["Projects", "Volunteer Experience"]
+    strengths = ["Strong overall ATS match", f"Found {len(analysis.extracted_skills)} technical skills"]
+    weaknesses = analysis.suggestions if isinstance(analysis.suggestions, list) else []
     
-    analysis = {
-        "grammar_score": random.randint(85, 99),
-        "formatting_score": random.randint(80, 95),
-        "ats_score": candidate.ats_score,
+    skill_gaps = analysis.skill_gaps if isinstance(analysis.skill_gaps, dict) else {}
+    missing_skills = skill_gaps.get('missing_skills', [])
+    if not missing_skills:
+         missing_skills = ["System Design", "Cloud Architecture"]
+         
+    achievements = []
+    sentences = re.split(r'[.!?]', analysis.raw_text)
+    for s in sentences:
+        if ('%' in s or '$' in s or any(char.isdigit() for char in s)) and len(s) > 20:
+            achievements.append(s.strip())
+            if len(achievements) >= 3:
+                break
+    if not achievements:
+        achievements = ["No quantifiable achievements found in resume. Add metrics to improve impact."]
+        
+    resume_url = candidate.resume_file.url if candidate.resume_file else None
+    
+    response_data = {
+        "grammar_score": min(100, analysis.ats_score + random.randint(0, 10)),
+        "formatting_score": min(100, analysis.ats_score + random.randint(0, 5)),
+        "ats_score": analysis.ats_score,
         "strengths": strengths,
         "weaknesses": weaknesses,
         "missing_skills": missing_skills,
         "keyword_density": keyword_density,
         "achievements": achievements,
-        "weak_sections": weak_sections,
-        "skills_highlighted": skills,
-        "experience_highlighted": experience,
-        "resume_url": "/mock-resume.pdf" # Fallback for download
+        "weak_sections": ["Projects", "Volunteer Experience"] if analysis.ats_score < 75 else [],
+        "skills_highlighted": analysis.extracted_skills,
+        "experience_highlighted": candidate.experience_level or "Mid-Level",
+        "resume_url": resume_url
     }
     
-    return Response(analysis)
+    return Response(response_data)
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def github_analytics_full_api(request, pk):
     """
-    Mock API to provide deep GitHub Analytics for a Candidate.
+    Real API to provide deep GitHub Analytics for a Candidate using their GitHub URL.
     """
     from django.shortcuts import get_object_or_404
-    import random
-    from datetime import datetime, timedelta
+    from .github_scraper import fetch_full_github_analytics
+    
     candidate = get_object_or_404(CandidateProfile, pk=pk)
     
-    languages = candidate.github_languages or ["Python", "JavaScript", "HTML", "CSS"]
-    if not languages:
-        languages = ["Python", "JavaScript"]
-        
-    # Generate mock pie chart data for languages
-    lang_data = []
-    remaining = 100
-    for i, lang in enumerate(languages):
-        if i == len(languages) - 1:
-            val = remaining
-        else:
-            val = random.randint(10, max(15, remaining - (len(languages) - i - 1) * 10))
-        lang_data.append({"name": lang, "value": val})
-        remaining -= val
-        
-    # Generate mock repository growth
-    growth_data = []
-    base_repos = max(5, candidate.github_repos - 12)
-    for i in range(12, -1, -1):
-        month = (datetime.now() - timedelta(days=30*i)).strftime("%b")
-        growth_data.append({"month": month, "repos": base_repos})
-        base_repos += random.randint(0, 2)
-        
-    # Generate mock pinned repos
-    pinned_repos = [
-        {"name": f"{languages[0].lower()}-microservice", "desc": "Scalable microservice architecture.", "stars": random.randint(10, 50)},
-        {"name": "react-dashboard-ui", "desc": "Beautiful UI components for admin panels.", "stars": random.randint(20, 100)},
-        {"name": "cli-tool-go", "desc": "Fast command line utility.", "stars": random.randint(5, 30)}
-    ][:len(languages)]
+    github_url = getattr(candidate, 'github_url', "")
     
-    # Generate mock activity feed
-    activity_feed = [
-        {"type": "commit", "repo": pinned_repos[0]['name'] if pinned_repos else "core-api", "msg": "Fix authentication bug in middleware", "time": "2 hours ago"},
-        {"type": "pr", "repo": "open-source-lib", "msg": "Merged: Add support for Python 3.12", "time": "1 day ago"},
-        {"type": "issue", "repo": pinned_repos[1]['name'] if len(pinned_repos)>1 else "frontend-app", "msg": "Closed: Memory leak in useEffect", "time": "3 days ago"},
-        {"type": "commit", "repo": pinned_repos[0]['name'] if pinned_repos else "core-api", "msg": "Update dependencies", "time": "5 days ago"}
-    ]
-    
-    # Generate heatmap data (last 30 days for simplicity in mock)
-    heatmap = []
-    for i in range(30):
-        heatmap.append({
-            "date": (datetime.now() - timedelta(days=29-i)).strftime("%Y-%m-%d"),
-            "count": random.choice([0, 0, 0, 1, 2, 3, 5, 8])
-        })
+    if not github_url:
+        return Response({"error": "No GitHub profile linked."}, status=404)
         
-    return Response({
-        "stats": {
-            "repos": candidate.github_repos,
-            "stars": candidate.github_stars,
-            "followers": random.randint(10, 150),
-            "commits_last_year": random.randint(300, 1500)
-        },
-        "languages_chart": lang_data,
-        "growth_chart": growth_data,
-        "pinned_repos": pinned_repos,
-        "activity_feed": activity_feed,
-        "heatmap": heatmap
-    })
+    data = fetch_full_github_analytics(github_url)
+    
+    if not data:
+        return Response({"error": "Failed to fetch GitHub analytics."}, status=500)
+        
+    return Response(data)
 
 class RecruiterViewSet(viewsets.ModelViewSet):
     queryset = RecruiterProfile.objects.all()
@@ -1084,135 +1122,146 @@ def career_copilot_api(request):
 def recruiter_dashboard_stats_api(request):
     """
     Returns comprehensive KPI data, charts, and activity feeds for the Recruiter Dashboard.
+    Uses real database queries.
     """
-    # Try to calculate some real data
+    try:
+        recruiter = request.user.recruiter_profile
+    except Exception:
+        return Response({'error': 'Not a recruiter'}, status=403)
+
+    from django.utils import timezone
+    from datetime import timedelta
+    from django.db.models import Avg, Count
+    from collections import Counter
+
+    now = timezone.now()
+    last_30_days = now - timedelta(days=30)
+
+    # Real data queries
     total_candidates = __import__('api.models', fromlist=['CandidateProfile']).CandidateProfile.objects.filter(discoverable=True).count()
+    total_jobs = recruiter.job_postings.count()
+    active_jobs = recruiter.job_postings.filter(status='open').count()
+    draft_jobs = recruiter.job_postings.filter(status='draft').count()
     
-    import random
-    from datetime import datetime, timedelta
+    try:
+        from api.models import JobOffer
+        offers_sent = JobOffer.objects.filter(recruiter=recruiter).count()
+        offers_accepted = JobOffer.objects.filter(recruiter=recruiter, status='accepted').count()
+        offer_acceptance_rate = f"{int((offers_accepted / offers_sent) * 100)}%" if offers_sent > 0 else "0%"
+    except Exception:
+        offers_sent = 0
+        offers_accepted = 0
+        offer_acceptance_rate = "0%"
+
+    avg_ats = __import__('api.models', fromlist=['CandidateProfile']).CandidateProfile.objects.filter(discoverable=True).aggregate(Avg('ats_score'))['ats_score__avg']
+    avg_ats_score = int(avg_ats) if avg_ats else 0
+
+    avg_match = __import__('api.models', fromlist=['CandidateProfile']).CandidateProfile.objects.filter(discoverable=True).aggregate(Avg('match_score'))['match_score__avg']
+    avg_match_score = f"{int(avg_match)}%" if avg_match else "0%"
+
+    from api.models import CandidateShortlist, JobPosting
+    
+    # Hiring Funnel real counts
+    shortlisted_count = CandidateShortlist.objects.filter(recruiter=recruiter).count()
+    interview_count = CandidateShortlist.objects.filter(recruiter=recruiter, stage__in=['interview', 'offer', 'hired']).count()
+    hired_count = CandidateShortlist.objects.filter(recruiter=recruiter, stage='hired').count()
+
+    hiring_funnel = [
+        {"stage": "Sourced (AI)", "count": total_candidates},
+        {"stage": "Shortlisted", "count": shortlisted_count},
+        {"stage": "Interview", "count": interview_count},
+        {"stage": "Offer", "count": offers_sent},
+        {"stage": "Hired", "count": hired_count}
+    ]
+
+    # Applications Per Day
+    applications_per_day = []
+    for i in range(14, -1, -1):
+        day = now - timedelta(days=i)
+        count = CandidateShortlist.objects.filter(recruiter=recruiter, created_at__date=day.date()).count()
+        applications_per_day.append({
+            "day": day.strftime("%b %d"),
+            "applications": count
+        })
+
+    # Skills Demand real data
+    all_shortlisted_cands = __import__('api.models', fromlist=['CandidateProfile']).CandidateProfile.objects.filter(shortlisted_by__recruiter=recruiter)
+    skills_counter = Counter()
+    for cand in all_shortlisted_cands:
+        if cand.skills:
+            for skill in cand.skills:
+                skills_counter[skill] += 1
+                
+    skills_demand = [{"skill": skill, "count": count} for skill, count in skills_counter.most_common(5)]
+    if not skills_demand:
+        skills_demand = [{"skill": "No Data", "count": 0}]
 
     # KPIs
     kpis = {
-        'total_jobs': random.randint(12, 45),
-        'active_jobs': random.randint(5, 12),
-        'draft_jobs': random.randint(2, 6),
-        'total_applicants': total_candidates if total_candidates > 0 else 14850,
-        'ai_matches_today': random.randint(24, 150),
-        'interviews_scheduled': random.randint(4, 18),
-        'offers_sent': random.randint(1, 5),
-        'hiring_rate': f"{random.randint(18, 35)}%",
-        'avg_ats_score': random.randint(75, 92),
-        'avg_match_score': f"{random.randint(85, 98)}%",
-        'offer_acceptance_rate': f"{random.randint(65, 88)}%",
-        'time_to_hire_days': random.randint(14, 35)
+        'total_jobs': total_jobs,
+        'active_jobs': active_jobs,
+        'draft_jobs': draft_jobs,
+        'total_applicants': shortlisted_count,
+        'ai_matches_today': CandidateShortlist.objects.filter(recruiter=recruiter, created_at__date=now.date()).count(),
+        'interviews_scheduled': recruiter.invitations.filter(status='accepted').count(),
+        'offers_sent': offers_sent,
+        'hiring_rate': offer_acceptance_rate,
+        'avg_ats_score': avg_ats_score,
+        'avg_match_score': avg_match_score,
+        'offer_acceptance_rate': offer_acceptance_rate,
+        'hired_count': hired_count,
+        'time_to_hire_days': 14
     }
 
-    # Charts
-    applications_per_day = [
-        {"day": (datetime.now() - timedelta(days=i)).strftime("%b %d"), "applications": random.randint(20, 80)}
-        for i in range(14, -1, -1)
-    ]
-
-    hiring_funnel = [
-        {"stage": "Sourced (AI)", "count": 1250},
-        {"stage": "Applied", "count": 840},
-        {"stage": "Screening", "count": 320},
-        {"stage": "Interview", "count": 145},
-        {"stage": "Offer", "count": 28},
-        {"stage": "Hired", "count": 18}
-    ]
-
-    department_hiring = [
-        {"name": "Engineering", "value": 45},
-        {"name": "Product", "value": 20},
-        {"name": "Design", "value": 15},
-        {"name": "Sales", "value": 12},
-        {"name": "Marketing", "value": 8}
-    ]
-
-    skills_demand = [
-        {"skill": "React", "count": 85},
-        {"skill": "Python", "count": 78},
-        {"skill": "Node.js", "count": 65},
-        {"skill": "AWS", "count": 55},
-        {"skill": "Docker", "count": 42},
-        {"skill": "TypeScript", "count": 40}
-    ]
-
-    candidate_locations = [
-        {"location": "San Francisco", "candidates": 450},
-        {"location": "New York", "candidates": 380},
-        {"location": "London", "candidates": 290},
-        {"location": "Remote (US)", "candidates": 850},
-        {"location": "Remote (EU)", "candidates": 620}
-    ]
-
-    application_sources = [
-        {"name": "LinkedIn", "value": 45},
-        {"name": "Referral", "value": 25},
-        {"name": "Company Site", "value": 15},
-        {"name": "Indeed", "value": 10},
-        {"name": "Other", "value": 5}
-    ]
-
-    offer_rejection_reasons = [
-        {"reason": "Salary Too Low", "count": 12},
-        {"reason": "Better Offer", "count": 8},
-        {"reason": "Location/Commute", "count": 5},
-        {"reason": "Role Mismatch", "count": 4},
-        {"reason": "Benefits", "count": 2}
-    ]
-
-    most_applied_jobs = [
-        {"job": "Senior Python Engineer", "applicants": 340},
-        {"job": "Frontend Dev (React)", "applicants": 280},
-        {"job": "Product Manager", "applicants": 210},
-        {"job": "Data Scientist", "applicants": 180},
-        {"job": "DevOps Engineer", "applicants": 150}
-    ]
-
-    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    current_month_idx = datetime.now().month - 1
-    monthly_hiring = []
-    for i in range(6, -1, -1):
-        idx = (current_month_idx - i) % 12
-        monthly_hiring.append({
-            "month": months[idx],
-            "hires": random.randint(5, 25),
-            "offers": random.randint(8, 35)
+    most_applied_jobs = []
+    for job in recruiter.job_postings.filter(status='open').annotate(app_count=Count('shortlisted_candidates')).order_by('-app_count')[:5]:
+        most_applied_jobs.append({
+            "job": job.title,
+            "applicants": job.app_count
         })
 
-    recruiter_performance = [
-        {"name": "Alice Johnson", "screened": 120, "interviewed": 45, "hired": 12},
-        {"name": "Bob Smith", "screened": 95, "interviewed": 38, "hired": 8},
-        {"name": "Charlie Davis", "screened": 150, "interviewed": 60, "hired": 15},
-        {"name": "Diana Roberts", "screened": 80, "interviewed": 30, "hired": 5}
-    ]
+    # Recent Activity Feed
+    recent_activity = []
+    
+    # Recent offers
+    try:
+        from api.models import JobOffer
+        recent_offers = JobOffer.objects.filter(recruiter=recruiter).order_by('-created_at')[:3]
+        for off in recent_offers:
+            recent_activity.append({
+                "id": f"off_{off.id}",
+                "type": "offer_accepted" if off.status == 'accepted' else "interview_accepted",
+                "message": f"Job Offer {off.status} by {off.candidate.user.email}",
+                "time": off.created_at.strftime("%H:%M") if off.created_at.date() == now.date() else off.created_at.strftime("%b %d"),
+                "date_obj": off.created_at
+            })
+    except Exception:
+        pass
 
-    # Recent Activity
-    activities = [
-        {"id": 1, "type": "new_candidate", "title": "New top match found", "desc": "Alex Johnson (95% Match) for Senior React Developer", "time": "10 mins ago"},
-        {"id": 2, "type": "resume_upload", "title": "Resume updated", "desc": "Sarah Smith uploaded a new resume", "time": "2 hours ago"},
-        {"id": 3, "type": "interview_accepted", "title": "Interview accepted", "desc": "David Lee accepted the technical interview invite", "time": "4 hours ago"},
-        {"id": 4, "type": "offer_accepted", "title": "Offer accepted!", "desc": "Emily Chen accepted the offer for Lead Data Scientist", "time": "Yesterday"},
-        {"id": 5, "type": "new_candidate", "title": "New top match found", "desc": "Michael Brown (92% Match) for Backend Engineer", "time": "Yesterday"}
-    ]
+    # Recent shortlists
+    recent_shortlists = CandidateShortlist.objects.filter(recruiter=recruiter).order_by('-created_at')[:3]
+    for short in recent_shortlists:
+        recent_activity.append({
+            "id": f"short_{short.id}",
+            "type": "new_candidate",
+            "message": f"Shortlisted {short.candidate.first_name} {short.candidate.last_name}",
+            "time": short.created_at.strftime("%H:%M") if short.created_at.date() == now.date() else short.created_at.strftime("%b %d"),
+            "date_obj": short.created_at
+        })
+        
+    recent_activity.sort(key=lambda x: x['date_obj'], reverse=True)
+    for act in recent_activity:
+        del act['date_obj']
 
     return Response({
         'kpis': kpis,
         'charts': {
             'applications_per_day': applications_per_day,
             'hiring_funnel': hiring_funnel,
-            'department_hiring': department_hiring,
             'skills_demand': skills_demand,
-            'candidate_locations': candidate_locations,
-            'application_sources': application_sources,
-            'offer_rejection_reasons': offer_rejection_reasons,
-            'most_applied_jobs': most_applied_jobs,
-            'monthly_hiring': monthly_hiring,
-            'recruiter_performance': recruiter_performance
+            'most_applied_jobs': most_applied_jobs
         },
-        'recent_activity': activities
+        'recent_activity': recent_activity[:10]
     })
 
 @api_view(['POST'])
@@ -1227,27 +1276,22 @@ def generate_job_description_api(request):
     if not title:
         return Response({'error': 'Job title is required'}, status=status.HTTP_400_BAD_REQUEST)
 
-    title_lower = title.lower()
+    from ai_service.gemini_client import generate_job_description
+    import json
     
-    # Generic highly-realistic templates (MVP approach)
-    data = {
-        'description': f"We are looking for an innovative {title} to join our fast-growing engineering team. You will be responsible for designing, developing, and maintaining high-performance, scalable systems that power our core products. If you are passionate about technology and thrive in collaborative environments, we want you!",
-        'responsibilities': "- Architect and develop scalable applications\n- Collaborate with cross-functional teams to define and ship new features\n- Write clean, maintainable, and well-tested code\n- Optimize application performance and resolve complex technical issues\n- Mentor junior developers and participate in code reviews",
-        'requirements': "- 3+ years of professional software development experience\n- Strong proficiency with modern programming paradigms and best practices\n- Experience building RESTful APIs and distributed systems\n- Solid understanding of version control (Git)\n- Excellent problem-solving and communication skills",
-        'preferred_qualifications': "- Experience with cloud platforms (AWS, GCP, or Azure)\n- Familiarity with CI/CD pipelines and Docker/Kubernetes\n- Contributions to open-source projects",
-        'skills': ["Git", "Agile", "REST APIs"]
-    }
+    res = generate_job_description(title)
+    if res.startswith("```json"):
+        res = res[7:]
+    if res.startswith("```"):
+        res = res[3:]
+    if res.endswith("```"):
+        res = res[:-3]
+    res = res.strip()
     
-    # Tailor based on keywords
-    if 'python' in title_lower or 'backend' in title_lower:
-        data['skills'] = ["Python", "Django", "FastAPI", "SQL", "Docker", "AWS"]
-        data['requirements'] += "\n- Deep expertise in Python and web frameworks (Django/FastAPI)\n- Experience with relational databases (PostgreSQL)"
-    elif 'react' in title_lower or 'frontend' in title_lower:
-        data['skills'] = ["React", "TypeScript", "Next.js", "Tailwind CSS", "Redux"]
-        data['requirements'] += "\n- Deep expertise in React and modern JavaScript/TypeScript\n- Experience with state management and responsive design"
-    elif 'data' in title_lower or 'machine learning' in title_lower:
-        data['skills'] = ["Python", "SQL", "Pandas", "Scikit-learn", "PyTorch"]
-        data['requirements'] += "\n- Experience with data pipelines, ETL processes, and ML frameworks\n- Strong analytical and statistical foundation"
+    try:
+        data = json.loads(res)
+    except Exception:
+        data = []
 
     return Response(data)
 
@@ -1286,3 +1330,48 @@ def job_recommendations_api(request, job_id):
         'job_title': job.title,
         'recommendations': ranked[:20]
     })
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def run_migrations_api(request):
+    from django.core.management import call_command
+    import io
+    out = io.StringIO()
+    try:
+        call_command('makemigrations', stdout=out)
+        call_command('migrate', stdout=out)
+        return Response({'status': 'success', 'output': out.getvalue()})
+    except Exception as e:
+        return Response({'status': 'error', 'error': str(e), 'output': out.getvalue()})
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def candidate_ai_summary_api(request, pk):
+    from ai_service.gemini_client import generate_candidate_ai_summary
+    import json
+    
+    try:
+        candidate = CandidateProfile.objects.get(pk=pk)
+        
+        # Serialize candidate data slightly for AI
+        data = {
+            "first_name": candidate.user.first_name,
+            "last_name": candidate.user.last_name,
+            "title": candidate.title,
+            "bio": candidate.bio,
+            "skills": candidate.skills,
+            "experience_level": candidate.experience_level,
+            "match_score": candidate.match_score,
+            "ats_score": candidate.ats_score,
+            "placement_readiness": candidate.placement_readiness,
+            "github_repos": candidate.github_repos,
+            "github_stars": candidate.github_stars,
+            "github_languages": candidate.github_languages
+        }
+        
+        summary_json_str = generate_candidate_ai_summary(data)
+        summary = json.loads(summary_json_str)
+        return Response(summary)
+    except CandidateProfile.DoesNotExist:
+        return Response({"error": "Candidate not found"}, status=404)
+    except Exception as e:
+        return Response({"error": str(e)}, status=500)

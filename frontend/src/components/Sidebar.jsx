@@ -19,6 +19,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     { name: 'Career Intelligence', path: '/career-intelligence', icon: BrainCircuit },
     { name: 'Interview Prep', path: '/interview-prep', icon: Target },
     { name: 'Invitations', path: '/invitations', icon: FileText },
+    { name: 'Job Offers', path: '/job-offers', icon: FileText },
     { name: 'Messages', path: '/messages', icon: MessageSquare },
     { name: 'AI Copilot', path: '/career-copilot', icon: MessageSquare },
     { name: 'Settings', path: '/settings', icon: Settings },

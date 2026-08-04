@@ -43,6 +43,10 @@ export default function JobEditorPage() {
   const [recommendations, setRecommendations] = useState([]);
   const [loadingRecs, setLoadingRecs] = useState(false);
 
+  // AI Options state
+  const [aiOptions, setAiOptions] = useState([]);
+  const [showAiOptions, setShowAiOptions] = useState(false);
+
   useEffect(() => {
     if (isEditing) {
       fetchJob();
@@ -78,20 +82,31 @@ export default function JobEditorPage() {
     setGeneratingAI(true);
     try {
       const res = await api.post('/ai/generate-job/', { title: formData.title });
-      setFormData(prev => ({
-        ...prev,
-        description: res.data.description,
-        responsibilities: res.data.responsibilities,
-        requirements: res.data.requirements,
-        preferred_qualifications: res.data.preferred_qualifications,
-        skills: res.data.skills
-      }));
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        setAiOptions(res.data);
+        setShowAiOptions(true);
+      } else if (res.data.description) {
+        // Fallback for single object
+        applyAIOption(res.data);
+      }
     } catch (err) {
       console.error("AI Generation failed", err);
       alert("Failed to generate job description.");
     } finally {
       setGeneratingAI(false);
     }
+  };
+
+  const applyAIOption = (option) => {
+    setFormData(prev => ({
+      ...prev,
+      description: option.description || '',
+      responsibilities: option.responsibilities || '',
+      requirements: option.requirements || '',
+      preferred_qualifications: option.preferred_qualifications || '',
+      skills: option.skills || []
+    }));
+    setShowAiOptions(false);
   };
 
   // Smart Skills Logic
@@ -485,6 +500,62 @@ export default function JobEditorPage() {
                   ))}
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* AI Options Modal */}
+      {showAiOptions && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-dark-card border border-dark-border rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="p-6 border-b border-dark-border flex justify-between items-center bg-dark-bg/50">
+              <div>
+                <h2 className="text-xl font-bold text-white flex items-center">
+                  <Sparkles size={20} className="text-primary-400 mr-2" />
+                  AI Generated Options
+                </h2>
+                <p className="text-sm text-gray-400 mt-1">Select the best job description option for your role</p>
+              </div>
+              <button onClick={() => setShowAiOptions(false)} className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-dark-hover transition-colors">
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className="p-6 overflow-y-auto flex-1 bg-dark-bg">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {aiOptions.map((opt, idx) => (
+                  <div key={idx} className="bg-dark-card border border-dark-border rounded-xl p-5 hover:border-primary-500/50 transition-colors flex flex-col">
+                    <h3 className="text-lg font-bold text-white mb-3 text-primary-400 border-b border-dark-border pb-2">
+                      {opt.option_title || `Option ${idx + 1}`}
+                    </h3>
+                    
+                    <div className="flex-1 space-y-4 text-sm text-gray-300">
+                      <div>
+                        <strong className="text-gray-400 block mb-1">Description:</strong>
+                        <p className="line-clamp-3">{opt.description}</p>
+                      </div>
+                      
+                      <div>
+                        <strong className="text-gray-400 block mb-1">Skills Included:</strong>
+                        <div className="flex flex-wrap gap-1">
+                          {opt.skills?.slice(0, 5).map((s, i) => (
+                            <span key={i} className="text-xs bg-dark-bg border border-dark-border px-2 py-0.5 rounded">{s}</span>
+                          ))}
+                          {opt.skills?.length > 5 && <span className="text-xs text-gray-500">+{opt.skills.length - 5}</span>}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <button 
+                      onClick={() => applyAIOption(opt)}
+                      className="mt-6 w-full bg-primary-600 hover:bg-primary-500 text-white py-2 rounded-lg font-medium transition-colors"
+                    >
+                      Use This Option
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

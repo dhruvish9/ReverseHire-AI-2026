@@ -44,6 +44,11 @@ export default function AICandidateSearch() {
     fetchActiveJobs();
   }, []);
 
+  useEffect(() => {
+    // Trigger search when selectedJob changes
+    searchCandidates();
+  }, [selectedJob]);
+
   const fetchActiveJobs = async () => {
     try {
       const res = await api.get('/jobs/');
@@ -351,6 +356,13 @@ export default function AICandidateSearch() {
                       </span>
                     )}
                   </div>
+                  
+                  <button 
+                    onClick={(e) => { e.stopPropagation(); setSelectedCandidate(c); }}
+                    className="w-full mt-4 py-2 border border-primary-500/30 text-primary-400 bg-primary-500/10 hover:bg-primary-500/20 rounded-lg text-sm font-bold transition-colors"
+                  >
+                    View AI Profile
+                  </button>
                 </div>);
             })}
           </div>

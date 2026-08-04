@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import RecruiterLayout from '../components/RecruiterLayout';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, PieChart, Pie, Cell, Legend
@@ -8,12 +9,13 @@ import {
 import {
   Briefcase, Users, FileText, Activity, Calendar,
   CheckCircle, TrendingUp, Star, Award, Zap,
-  UserPlus, FileUp, CheckSquare, Check, Clock, ThumbsUp
+  UserPlus, FileUp, CheckSquare, Check, Clock, ThumbsUp, MapPin
 } from 'lucide-react';
 
 const COLORS = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
 
 export default function RecruiterDashboard() {
+  const { profile } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -59,6 +61,7 @@ export default function RecruiterDashboard() {
   if (!data) return null;
 
   const { kpis, charts, recent_activity } = data;
+  const company = profile?.company_details;
 
   const kpiCards = [
     { title: "Total Jobs", value: kpis.total_jobs, icon: <Briefcase size={20} />, color: "text-blue-400", bg: "bg-blue-400/10" },
@@ -102,10 +105,45 @@ export default function RecruiterDashboard() {
 
   return (
     <RecruiterLayout>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Dashboard Overview</h1>
-        <p className="text-gray-400 text-sm mt-1">Real-time metrics and hiring analytics</p>
-      </div>
+      {/* Animated Company Banner */}
+      {company && (
+        <div className="mb-8 relative overflow-hidden bg-dark-card border border-dark-border rounded-2xl p-6 lg:p-8 flex flex-col md:flex-row items-center gap-6 group hover:border-primary-500/50 transition-colors shadow-[0_0_40px_rgba(139,92,246,0.05)]">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary-900/10 via-transparent to-accent-blue/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+          
+          <div className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-2xl bg-dark-bg border border-dark-border overflow-hidden shadow-xl flex items-center justify-center transform group-hover:scale-105 transition-transform duration-500">
+            {company.logo ? (
+              <img src={company.logo.startsWith('http') ? company.logo : `http://localhost:8000${company.logo}`} alt={company.name} className="w-full h-full object-cover" />
+            ) : (
+              <Briefcase size={40} className="text-gray-600" />
+            )}
+          </div>
+          
+          <div className="flex-1 text-center md:text-left z-10">
+            <h1 className="text-3xl font-black text-white bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400 mb-2">{company.name} Dashboard</h1>
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm text-gray-400 mb-4">
+              {company.headquarters && (
+                <span className="flex items-center gap-1"><MapPin size={16} className="text-primary-400"/> {company.headquarters}</span>
+              )}
+              {company.industry && (
+                <span className="flex items-center gap-1"><Briefcase size={16} className="text-accent-blue"/> {company.industry}</span>
+              )}
+              {company.size && (
+                <span className="flex items-center gap-1"><Users size={16} className="text-emerald-400"/> {company.size} employees</span>
+              )}
+            </div>
+            {company.description && (
+              <p className="text-gray-300 max-w-3xl leading-relaxed">{company.description}</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {!company && (
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-white">Dashboard Overview</h1>
+          <p className="text-gray-400 text-sm mt-1">Real-time metrics and hiring analytics</p>
+        </div>
+      )}
 
       {/* KPIs Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
@@ -166,24 +204,7 @@ export default function RecruiterDashboard() {
       </div>
 
       {/* Secondary Charts */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-dark-card border border-dark-border rounded-xl p-5">
-          <h3 className="text-white font-semibold mb-4">Department Hiring</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={charts.department_hiring} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
-                  {charts.department_hiring.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip content={<CustomTooltip />} />
-                <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '12px', color: '#9ca3af' }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div className="bg-dark-card border border-dark-border rounded-xl p-5">
           <h3 className="text-white font-semibold mb-4">Top Skills Demand</h3>
           <div className="h-64">
@@ -200,26 +221,6 @@ export default function RecruiterDashboard() {
         </div>
 
         <div className="bg-dark-card border border-dark-border rounded-xl p-5">
-          <h3 className="text-white font-semibold mb-4">Application Sources</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={charts.application_sources} innerRadius={50} outerRadius={80} paddingAngle={2} dataKey="value" nameKey="name">
-                  {charts.application_sources?.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip content={<CustomTooltip />} />
-                <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '11px', color: '#9ca3af' }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      {/* Tertiary Charts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        <div className="bg-dark-card border border-dark-border rounded-xl p-5">
           <h3 className="text-white font-semibold mb-4">Most Applied Jobs</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -233,74 +234,9 @@ export default function RecruiterDashboard() {
             </ResponsiveContainer>
           </div>
         </div>
-
-        <div className="bg-dark-card border border-dark-border rounded-xl p-5">
-          <h3 className="text-white font-semibold mb-4">Offer Rejection Reasons</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={charts.offer_rejection_reasons} layout="vertical" margin={{ top: 10, right: 10, left: 40, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#374151" horizontal={false} />
-                <XAxis type="number" stroke="#9ca3af" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis dataKey="reason" type="category" stroke="#e5e7eb" fontSize={11} tickLine={false} axisLine={false} width={100} />
-                <Tooltip cursor={{ fill: '#1f2937' }} content={<CustomTooltip />} />
-                <Bar dataKey="count" name="Rejections" fill="#ef4444" radius={[0, 4, 4, 0]} barSize={16} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="bg-dark-card border border-dark-border rounded-xl p-5">
-          <h3 className="text-white font-semibold mb-4">Monthly Hiring</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={charts.monthly_hiring} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
-                <XAxis dataKey="month" stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="#9ca3af" fontSize={12} tickLine={false} axisLine={false} />
-                <Tooltip cursor={{ fill: '#1f2937' }} content={<CustomTooltip />} />
-                <Bar dataKey="hires" name="Hires" fill="#3b82f6" radius={[4, 4, 0, 0]} barSize={12} />
-                <Bar dataKey="offers" name="Offers Extended" fill="#8b5cf6" radius={[4, 4, 0, 0]} barSize={12} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        {/* Recruiter Performance */}
-        <div className="lg:col-span-2 bg-dark-card border border-dark-border rounded-xl p-5">
-          <h3 className="text-white font-semibold mb-4 flex items-center">
-            <Users size={18} className="mr-2 text-primary-400" />
-            Recruiter Performance Matrix
-          </h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm whitespace-nowrap">
-              <thead className="bg-dark-bg border-b border-dark-border">
-                <tr>
-                  <th className="px-4 py-3 font-medium text-gray-400 uppercase tracking-wider text-xs">Recruiter Name</th>
-                  <th className="px-4 py-3 font-medium text-gray-400 uppercase tracking-wider text-xs text-right">Screened</th>
-                  <th className="px-4 py-3 font-medium text-gray-400 uppercase tracking-wider text-xs text-right">Interviewed</th>
-                  <th className="px-4 py-3 font-medium text-gray-400 uppercase tracking-wider text-xs text-right">Hired</th>
-                  <th className="px-4 py-3 font-medium text-gray-400 uppercase tracking-wider text-xs text-right">Conversion</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-dark-border">
-                {charts.recruiter_performance?.map((r, i) => (
-                  <tr key={i} className="hover:bg-dark-hover transition-colors">
-                    <td className="px-4 py-3 text-white font-medium flex items-center">
-                      <div className="w-6 h-6 rounded-full bg-primary-500/20 text-primary-400 flex items-center justify-center mr-2 text-xs font-bold">{r.name[0]}</div>
-                      {r.name}
-                    </td>
-                    <td className="px-4 py-3 text-gray-300 text-right">{r.screened}</td>
-                    <td className="px-4 py-3 text-gray-300 text-right">{r.interviewed}</td>
-                    <td className="px-4 py-3 text-green-400 font-bold text-right">{r.hired}</td>
-                    <td className="px-4 py-3 text-yellow-400 text-right">{((r.hired / r.screened) * 100).toFixed(1)}%</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-6 mb-8">
 
         {/* Recent Activity */}
         <div className="bg-dark-card border border-dark-border rounded-xl p-5">
@@ -320,10 +256,9 @@ export default function RecruiterDashboard() {
                   </div>
                 </div>
                 <div className="flex-1 pb-2">
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-white">{activity.title}</p>
-                      <p className="text-sm text-gray-400 mt-1">{activity.desc}</p>
+                      <p className="text-sm font-medium text-white">{activity.message}</p>
                     </div>
                     <span className="text-xs text-gray-500 whitespace-nowrap">{activity.time}</span>
                   </div>

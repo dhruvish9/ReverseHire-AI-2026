@@ -88,7 +88,7 @@ class CandidateProfile(models.Model):
 
 class Company(models.Model):
     name = models.CharField(max_length=200)
-    logo = models.URLField(max_length=500, blank=True, null=True)
+    logo = models.ImageField(upload_to='company_logos/', blank=True, null=True)
     cover_banner = models.URLField(max_length=500, blank=True, null=True)
     description = models.TextField(blank=True)
     industry = models.CharField(max_length=100, blank=True)
@@ -268,3 +268,20 @@ class CandidateShortlist(models.Model):
 
     def __str__(self):
         return f"{self.candidate.user.email} -> {self.stage}"
+
+class JobOffer(models.Model):
+    STATUS_CHOICES = (
+        ('pending', 'Pending'),
+        ('accepted', 'Accepted'),
+        ('declined', 'Declined')
+    )
+    recruiter = models.ForeignKey(RecruiterProfile, on_delete=models.CASCADE, related_name='sent_offers')
+    candidate = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name='received_offers')
+    job_posting = models.ForeignKey(JobPosting, on_delete=models.SET_NULL, null=True, blank=True, related_name='offers')
+    offer_letter_text = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Offer: {self.candidate.user.email} for {self.job_posting.title if self.job_posting else 'General Role'} ({self.status})"

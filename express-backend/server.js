@@ -98,8 +98,8 @@ app.get('/api/express/recruiter-stats', async (req, res) => {
       axios.get(`${DJANGO_API_URL}/api/v1/shortlists/`, { headers: { Authorization: authHeader } })
     ]);
 
-    const jobs = jobsRes.data.results || jobsRes.data || [];
-    const shortlists = shortlistsRes.data.results || shortlistsRes.data || [];
+    const jobs = Array.isArray(jobsRes.data.results) ? jobsRes.data.results : (Array.isArray(jobsRes.data) ? jobsRes.data : []);
+    const shortlists = Array.isArray(shortlistsRes.data.results) ? shortlistsRes.data.results : (Array.isArray(shortlistsRes.data) ? shortlistsRes.data : []);
 
     const activeJobs = jobs.filter(j => j.status === 'open').length;
     const totalApplicants = shortlists.length;
@@ -173,6 +173,10 @@ app.post('/api/express/invite-candidate', async (req, res) => {
     });
   } catch (error) {
     console.error('Express Invite Error:', error.response?.data || error.message);
+    // If Django failed, forward the error
+    if (error.response && error.response.data) {
+      return res.status(error.response.status).json(error.response.data);
+    }
     res.status(500).json({ error: 'Failed to send invite' });
   }
 });

@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 import Modal from './Modal';
 import { useJobOffers } from '../context/JobOfferContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function SendJobOfferModal({ candidate, onClose }) {
   const { sendOffer } = useJobOffers();
+  const { profile } = useAuth();
+  
+  const companyName = profile?.company_details?.name || 'ReverseHire, Inc.';
+  const companyLocation = profile?.company_details?.headquarters || '123 Tech Lane, New York, NY 10001';
   
   const [salary, setSalary] = useState('');
   const [joiningDate, setJoiningDate] = useState('');
@@ -41,8 +46,8 @@ export default function SendJobOfferModal({ candidate, onClose }) {
       <Modal isOpen={true} onClose={() => setShowPreview(false)} title="Offer Letter Preview" maxWidth="max-w-4xl">
         <div className="bg-white text-black p-10 rounded-lg shadow-inner font-serif h-[60vh] overflow-y-auto">
           <div className="text-center mb-8 border-b-2 border-gray-300 pb-4">
-            <h1 className="text-3xl font-bold uppercase tracking-widest text-gray-800">ReverseHire, Inc.</h1>
-            <p className="text-gray-500 mt-2">123 Tech Lane, New York, NY 10001</p>
+            <h1 className="text-3xl font-bold uppercase tracking-widest text-gray-800">{companyName}</h1>
+            <p className="text-gray-500 mt-2">{companyLocation}</p>
           </div>
           <div className="space-y-6">
             <p className="text-right">{new Date().toLocaleDateString()}</p>
@@ -52,7 +57,7 @@ export default function SendJobOfferModal({ candidate, onClose }) {
             </div>
             <p>Dear {candidate.first_name},</p>
             <p>
-              We are thrilled to formally extend this offer of employment for the position of <strong>{candidate.title || 'Software Engineer'}</strong> at ReverseHire. 
+              We are thrilled to formally extend this offer of employment for the position of <strong>{candidate.title || 'Software Engineer'}</strong> at {companyName}. 
               We were extremely impressed by your background and are confident that your skills will be a valuable addition to our team.
             </p>
             <h3 className="font-bold text-lg mt-6 border-b border-gray-200 pb-2">Compensation & Benefits</h3>
@@ -73,7 +78,7 @@ export default function SendJobOfferModal({ candidate, onClose }) {
             </p>
             <div className="mt-12">
               <p>Sincerely,</p>
-              <p className="mt-4 font-bold">The ReverseHire Hiring Team</p>
+              <p className="mt-4 font-bold">The {companyName} Hiring Team</p>
             </div>
           </div>
         </div>

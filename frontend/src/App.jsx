@@ -35,12 +35,12 @@ import RecruiterDashboard from './pages/RecruiterDashboard';
 import AICandidateSearch from './pages/AICandidateSearch';
 import ShortlistDashboard from './pages/ShortlistDashboard';
 import InterviewsDashboard from './pages/InterviewsDashboard';
-import KanbanPipeline from './pages/KanbanPipeline';
 import CompanyProfilePage from './pages/CompanyProfilePage';
 import JobPostingsPage from './pages/JobPostingsPage';
 import JobEditorPage from './pages/JobEditorPage';
 import Messages from './pages/Messages';
 import InvitationsPage from './pages/InvitationsPage';
+import JobOffersCandidatePage from './pages/JobOffersCandidatePage';
 
 function LandingPage() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -138,122 +138,130 @@ function ProtectedRecruiterRoute({ children }) {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/onboarding" element={
-            <ProtectedOnboardingRoute>
-              <CandidateOnboarding />
-            </ProtectedOnboardingRoute>
-          } />
-          <Route path="/dashboard" element={
-            <ProtectedOnboardingRoute>
-              <Dashboard />
-            </ProtectedOnboardingRoute>
-          } />
-          <Route path="/profile" element={
-            <ProtectedOnboardingRoute>
-              <ProfilePage />
-            </ProtectedOnboardingRoute>
-          } />
-          <Route path="/messages" element={
-            <ProtectedOnboardingRoute>
-              <Messages />
-            </ProtectedOnboardingRoute>
-          } />
-          <Route path="/resume-analyzer" element={
-            <ProtectedOnboardingRoute>
-              <ResumeAnalyzerPage />
-            </ProtectedOnboardingRoute>
-          } />
-          <Route path="/career-intelligence" element={
-            <ProtectedOnboardingRoute>
-              <CareerIntelligencePage />
-            </ProtectedOnboardingRoute>
-          } />
-          <Route path="/interview-prep" element={
-            <ProtectedOnboardingRoute>
-              <InterviewPrepPage />
-            </ProtectedOnboardingRoute>
-          } />
-          <Route path="/career-copilot" element={
-            <ProtectedOnboardingRoute>
-              <CareerCopilotPage />
-            </ProtectedOnboardingRoute>
-          } />
-          <Route path="/settings" element={
-            <ProtectedOnboardingRoute>
-              <SettingsPage />
-            </ProtectedOnboardingRoute>
-          } />
+    <Router>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/onboarding" element={
+          <ProtectedOnboardingRoute>
+            <CandidateOnboarding />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/dashboard" element={
+          <ProtectedOnboardingRoute>
+            <Dashboard />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/profile" element={
+          <ProtectedOnboardingRoute>
+            <ProfilePage />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/messages" element={
+          <ProtectedOnboardingRoute>
+            <Messages />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/resume-analyzer" element={
+          <ProtectedOnboardingRoute>
+            <ResumeAnalyzerPage />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/career-intelligence" element={
+          <ProtectedOnboardingRoute>
+            <CareerIntelligencePage />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/interview-prep" element={
+          <ProtectedOnboardingRoute>
+            <InterviewPrepPage />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/career-copilot" element={
+          <ProtectedOnboardingRoute>
+            <CareerCopilotPage />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/settings" element={
+          <ProtectedOnboardingRoute>
+            <SettingsPage />
+          </ProtectedOnboardingRoute>
+        } />
 
-          {/* Recruiter Routes */}
-          <Route path="/recruiter-dashboard" element={
-            <ProtectedRecruiterRoute>
-              <RecruiterDashboard />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/recruiter/search" element={
-            <ProtectedRecruiterRoute>
-              <AICandidateSearch />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/recruiter/shortlist" element={
-            <ProtectedRecruiterRoute>
-              <ShortlistDashboard />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/recruiter/interviews" element={
-            <ProtectedRecruiterRoute>
-              <InterviewsDashboard />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/invitations" element={
-            <ProtectedOnboardingRoute>
-              <InvitationsPage />
-            </ProtectedOnboardingRoute>
-          } />
-          <Route path="/recruiter/messages" element={
-            <ProtectedRecruiterRoute>
-              <Messages />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/recruiter/invitations" element={
-            <ProtectedRecruiterRoute>
-              <InvitationsPage />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/recruiter/kanban" element={
-            <ProtectedRecruiterRoute>
-              <KanbanPipeline />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/recruiter/company" element={
-            <ProtectedRecruiterRoute>
-              <CompanyProfilePage />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/recruiter/jobs" element={
-            <ProtectedRecruiterRoute>
-              <JobPostingsPage />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/recruiter/jobs/new" element={
-            <ProtectedRecruiterRoute>
-              <JobEditorPage />
-            </ProtectedRecruiterRoute>
-          } />
-          <Route path="/recruiter/jobs/:id/edit" element={
-            <ProtectedRecruiterRoute>
-              <JobEditorPage />
-            </ProtectedRecruiterRoute>
-          } />
+        {/* Recruiter Routes */}
+        <Route path="/recruiter-dashboard" element={
+          <ProtectedRecruiterRoute>
+            <RecruiterDashboard />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/search" element={
+          <ProtectedRecruiterRoute>
+            <AICandidateSearch />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/shortlist" element={
+          <ProtectedRecruiterRoute>
+            <ShortlistDashboard />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/interviews" element={
+          <ProtectedRecruiterRoute>
+            <InterviewsDashboard />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/invitations" element={
+          <ProtectedOnboardingRoute>
+            <InvitationsPage />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/job-offers" element={
+          <ProtectedOnboardingRoute>
+            <JobOffersCandidatePage />
+          </ProtectedOnboardingRoute>
+        } />
+        <Route path="/recruiter/messages" element={
+          <ProtectedRecruiterRoute>
+            <Messages />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/invitations" element={
+          <ProtectedRecruiterRoute>
+            <InvitationsPage />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/settings" element={
+          <ProtectedRecruiterRoute>
+            <SettingsPage />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/company" element={
+          <ProtectedRecruiterRoute>
+            <CompanyProfilePage />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/jobs" element={
+          <ProtectedRecruiterRoute>
+            <JobPostingsPage />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/jobs/new" element={
+          <ProtectedRecruiterRoute>
+            <JobEditorPage />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/jobs/:id/edit" element={
+          <ProtectedRecruiterRoute>
+            <JobEditorPage />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/settings" element={
+          <ProtectedRecruiterRoute>
+            <SettingsPage />
+          </ProtectedRecruiterRoute>
+        } />
 
-          {/* Default fallback */}
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
-      </Router>
-    </AuthProvider>
+        {/* Default fallback */}
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </Router>
   );
 }

@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
 import RecruiterLayout from '../components/RecruiterLayout';
 import { useInterviews } from '../context/InterviewContext';
-import { useAssessments } from '../context/AssessmentContext';
 import { useJobOffers } from '../context/JobOfferContext';
 import CandidateProfileModal from '../components/CandidateProfileModal';
 import Modal from '../components/Modal';
 
 export default function InterviewsDashboard() {
   const { interviews, cancelInterview, sendReminder, rescheduleInterview } = useInterviews();
-  const { assessments, cancelAssessment, simulateCompletion } = useAssessments();
   const { offers, updateOfferStatus, revokeOffer } = useJobOffers();
   
-  const [activeTab, setActiveTab] = useState('Interviews'); // 'Interviews' | 'Assessments' | 'Job Offers'
+  const [activeTab, setActiveTab] = useState('Interviews'); // 'Interviews' | 'Job Offers'
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   
   // Reschedule State
@@ -34,9 +32,6 @@ export default function InterviewsDashboard() {
     if (status === 'Signed') return 'bg-primary-500/20 text-primary-400 border border-primary-500/50';
     return 'bg-green-500/20 text-green-500';
   };
-
-  const activeAssessments = assessments.filter(a => a.status === 'Pending').sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
-  const completedAssessments = assessments.filter(a => a.status === 'Completed');
 
   const activeOffers = offers.filter(o => o.status === 'Pending' || o.status === 'Negotiating');
   const signedOffers = offers.filter(o => o.status === 'Signed');
@@ -63,18 +58,6 @@ export default function InterviewsDashboard() {
                 </div>
               </>
             )}
-            {activeTab === 'Assessments' && (
-              <>
-                <div className="bg-dark-card border border-dark-border px-4 py-2 rounded-lg text-center">
-                  <p className="text-xs text-gray-500">Pending Tests</p>
-                  <p className="text-xl font-bold text-yellow-400">{activeAssessments.length}</p>
-                </div>
-                <div className="bg-dark-card border border-dark-border px-4 py-2 rounded-lg text-center">
-                  <p className="text-xs text-gray-500">Completed</p>
-                  <p className="text-xl font-bold text-green-400">{completedAssessments.length}</p>
-                </div>
-              </>
-            )}
             {activeTab === 'Job Offers' && (
               <>
                 <div className="bg-dark-card border border-dark-border px-4 py-2 rounded-lg text-center">
@@ -97,12 +80,6 @@ export default function InterviewsDashboard() {
             className={`py-2 px-4 border-b-2 font-bold text-sm transition-colors ${activeTab === 'Interviews' ? 'border-primary-500 text-primary-400' : 'border-transparent text-gray-500 hover:text-gray-300'}`}
           >
             Interviews
-          </button>
-          <button 
-            onClick={() => setActiveTab('Assessments')}
-            className={`py-2 px-4 border-b-2 font-bold text-sm transition-colors ${activeTab === 'Assessments' ? 'border-primary-500 text-primary-400' : 'border-transparent text-gray-500 hover:text-gray-300'}`}
-          >
-            Assessments
           </button>
           <button 
             onClick={() => setActiveTab('Job Offers')}
@@ -205,91 +182,6 @@ export default function InterviewsDashboard() {
                 )}
               </tbody>
             </table>
-            ) : activeTab === 'Assessments' ? (
-              <table className="w-full text-left text-sm whitespace-nowrap">
-                <thead className="bg-dark-bg border-b border-dark-border sticky top-0">
-                  <tr>
-                    <th className="px-6 py-4 font-medium text-gray-400 uppercase tracking-wider text-xs">Candidate</th>
-                    <th className="px-6 py-4 font-medium text-gray-400 uppercase tracking-wider text-xs">Test Type</th>
-                    <th className="px-6 py-4 font-medium text-gray-400 uppercase tracking-wider text-xs">Deadline</th>
-                    <th className="px-6 py-4 font-medium text-gray-400 uppercase tracking-wider text-xs">Score</th>
-                    <th className="px-6 py-4 font-medium text-gray-400 uppercase tracking-wider text-xs">Status</th>
-                    <th className="px-6 py-4 font-medium text-gray-400 uppercase tracking-wider text-xs text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-dark-border">
-                  {assessments.length === 0 ? (
-                    <tr>
-                      <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
-                        No assessments requested yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    [...activeAssessments, ...completedAssessments, ...assessments.filter(a => a.status === 'Cancelled')].map(asm => {
-                      const c = asm.candidate;
-                      return (
-                        <tr key={asm.id} className="hover:bg-dark-hover transition-colors">
-                          <td className="px-6 py-4">
-                            <div className="flex items-center cursor-pointer group" onClick={() => setSelectedCandidate(c)}>
-                              <div className="w-8 h-8 rounded-full bg-dark-bg flex items-center justify-center text-sm font-bold text-gray-300 border border-dark-border group-hover:border-primary-500 transition-colors">
-                                {c.first_name[0]}
-                              </div>
-                              <div className="ml-3">
-                                <p className="text-white font-medium group-hover:text-primary-400 transition-colors">{c.first_name} {c.last_name}</p>
-                                <p className="text-xs text-gray-500">{c.title}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="text-gray-300">{asm.testType}</p>
-                            <p className="text-xs text-gray-500">{asm.difficulty} • {asm.duration}</p>
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="text-white font-medium">{asm.deadline}</p>
-                          </td>
-                          <td className="px-6 py-4">
-                            {asm.score !== null ? (
-                              <p className="text-lg font-bold text-green-400">{asm.score}/100</p>
-                            ) : (
-                              <p className="text-gray-500 italic">Pending</p>
-                            )}
-                          </td>
-                          <td className="px-6 py-4">
-                            <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${getStatusColor(asm.status)}`}>
-                              {asm.status}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 text-right">
-                            {asm.status === 'Pending' ? (
-                              <div className="flex items-center justify-end space-x-2">
-                                <button 
-                                  onClick={() => simulateCompletion(asm.id)}
-                                  className="px-3 py-1.5 bg-primary-500/10 text-primary-400 hover:bg-primary-500/20 border border-primary-500/30 rounded text-xs font-medium transition-colors"
-                                  title="Mock candidate completion"
-                                >
-                                  Simulate Completion
-                                </button>
-                                <button 
-                                  onClick={() => {
-                                    if (window.confirm("Cancel this assessment link?")) {
-                                      cancelAssessment(asm.id);
-                                    }
-                                  }}
-                                  className="px-3 py-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/30 rounded text-xs font-medium transition-colors"
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            ) : (
-                              <span className="text-xs text-gray-600">No actions available</span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
             ) : (
               <table className="w-full text-left text-sm whitespace-nowrap">
                 <thead className="bg-dark-bg border-b border-dark-border sticky top-0">

@@ -8,19 +8,22 @@ from .views import (
     candidate_onboarding_api, upload_resume_api, candidate_profile_api,
     get_analysis_api, github_analysis_api, career_intelligence_api,
     interview_prep_api, career_copilot_enhanced_api, refresh_ai_recommendations_api,
-    resume_analysis_api, github_analytics_full_api
+    interview_prep_api, career_copilot_enhanced_api, refresh_ai_recommendations_api,
+    resume_analysis_api, github_analytics_full_api, run_migrations_api,
+    candidate_ai_summary_api
 )
 
 router = DefaultRouter()
 router.register(r'candidates', CandidateViewSet, basename='candidate')
 router.register(r'recruiters', RecruiterViewSet, basename='recruiter')
 
-from .views import JobPostingViewSet, CandidateShortlistViewSet, CompanyViewSet, TeamInvitationViewSet, InterviewInvitationViewSet
+from .views import JobPostingViewSet, CandidateShortlistViewSet, CompanyViewSet, TeamInvitationViewSet, InterviewInvitationViewSet, JobOfferViewSet
 router.register(r'jobs', JobPostingViewSet, basename='job')
 router.register(r'shortlists', CandidateShortlistViewSet, basename='shortlist')
 router.register(r'companies', CompanyViewSet, basename='company')
 router.register(r'team-invitations', TeamInvitationViewSet, basename='team-invitation')
 router.register(r'invitations', InterviewInvitationViewSet, basename='invitation')
+router.register(r'offers', JobOfferViewSet, basename='offer')
 
 urlpatterns = [
     # Auth endpoints
@@ -38,11 +41,13 @@ urlpatterns = [
     path('recruiter-dashboard-stats/', recruiter_dashboard_stats_api, name='recruiter-dashboard-stats'),
     path('ai/generate-job/', generate_job_description_api, name='generate-job'),
     path('jobs/<int:job_id>/recommendations/', job_recommendations_api, name='job-recommendations'),
+    path('run-migrations/', run_migrations_api, name='run-migrations'),
     
     # Onboarding & Profile
     path('candidates/profile/', candidate_profile_api, name='candidate_profile'),
     path('candidates/<int:pk>/resume-analysis/', resume_analysis_api, name='resume_analysis'),
     path('candidates/<int:pk>/github-analytics/', github_analytics_full_api, name='github_analytics_full'),
+    path('candidates/<int:pk>/ai-summary/', candidate_ai_summary_api, name='candidate_ai_summary'),
     path('candidates/onboarding/', candidate_onboarding_api, name='candidate_onboarding'),
     path('candidates/upload-resume/', upload_resume_api, name='upload_resume'),
     path('candidates/analysis/', get_analysis_api, name='get_analysis'),

@@ -4,14 +4,14 @@ import './index.css'
 import App from './App.jsx'
 import { ShortlistProvider } from './context/ShortlistContext.jsx';
 import { InterviewProvider } from './context/InterviewContext.jsx';
-import { AssessmentProvider } from './context/AssessmentContext.jsx';
 import { JobOfferProvider } from './context/JobOfferContext.jsx';
-import { KanbanProvider } from './context/KanbanContext.jsx';
 
 import { Provider } from 'react-redux';
 import { store } from './store/store.js';
 
 import React from 'react';
+
+import { AuthProvider } from './context/AuthContext.jsx';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -49,17 +49,15 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
       <Provider store={store}>
-        <ShortlistProvider>
-          <InterviewProvider>
-            <AssessmentProvider>
+        <AuthProvider>
+          <ShortlistProvider>
+            <InterviewProvider>
               <JobOfferProvider>
-                <KanbanProvider>
-                  <App />
-                </KanbanProvider>
+                <App />
               </JobOfferProvider>
-            </AssessmentProvider>
-          </InterviewProvider>
-        </ShortlistProvider>
+            </InterviewProvider>
+          </ShortlistProvider>
+        </AuthProvider>
       </Provider>
     </ErrorBoundary>
   </StrictMode>,

@@ -168,7 +168,6 @@ class CompanySerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'website': {'allow_blank': True, 'required': False, 'allow_null': True},
             'linkedin_page': {'allow_blank': True, 'required': False, 'allow_null': True},
-            'logo': {'allow_blank': True, 'required': False, 'allow_null': True},
             'cover_banner': {'allow_blank': True, 'required': False, 'allow_null': True},
         }
 
@@ -252,13 +251,22 @@ class JobPostingSerializer(serializers.ModelSerializer):
     class Meta:
         model = __import__('api.models', fromlist=['JobPosting']).JobPosting
         fields = '__all__'
-        read_only_fields = ('recruiter', 'created_at', 'updated_at')
+        read_only_fields = ('id', 'recruiter', 'created_at', 'updated_at')
 
 class CandidateShortlistSerializer(serializers.ModelSerializer):
     candidate_details = CandidateProfileSerializer(source='candidate', read_only=True)
-    job_posting_details = JobPostingSerializer(source='job_posting', read_only=True)
-
+    
     class Meta:
         model = __import__('api.models', fromlist=['CandidateShortlist']).CandidateShortlist
-        fields = '__all__'
+        fields = ('id', 'recruiter', 'candidate', 'candidate_details', 'status', 'notes', 'created_at')
+        read_only_fields = ('id', 'recruiter', 'created_at')
 
+class JobOfferSerializer(serializers.ModelSerializer):
+    recruiter_details = RecruiterProfileSerializer(source='recruiter', read_only=True)
+    candidate_details = CandidateProfileSerializer(source='candidate', read_only=True)
+    job_details = JobPostingSerializer(source='job_posting', read_only=True)
+
+    class Meta:
+        model = __import__('api.models', fromlist=['JobOffer']).JobOffer
+        fields = ('id', 'recruiter', 'recruiter_details', 'candidate', 'candidate_details', 'job_posting', 'job_details', 'offer_letter_text', 'status', 'created_at')
+        read_only_fields = ('id', 'recruiter', 'created_at')

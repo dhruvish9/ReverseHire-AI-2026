@@ -9,7 +9,6 @@ import AIMatchScoreModal from './AIMatchScoreModal';
 import AIProfileSummary from './AIProfileSummary';
 import AddToShortlistModal from './AddToShortlistModal';
 import ScheduleInterviewModal from './ScheduleInterviewModal';
-import SendAssessmentModal from './SendAssessmentModal';
 import SendJobOfferModal from './SendJobOfferModal';
 import { useShortlist } from '../context/ShortlistContext';
 
@@ -22,7 +21,6 @@ export default function CandidateProfileModal({ candidate, onClose }) {
   const [showMatchModal, setShowMatchModal] = React.useState(false);
   const [showShortlistModal, setShowShortlistModal] = React.useState(false);
   const [showScheduleModal, setShowScheduleModal] = React.useState(false);
-  const [showAssessmentModal, setShowAssessmentModal] = React.useState(false);
   const [showJobOfferModal, setShowJobOfferModal] = React.useState(false);
 
   const { isShortlisted, removeFromShortlist } = useShortlist();
@@ -113,15 +111,6 @@ export default function CandidateProfileModal({ candidate, onClose }) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
                 Message & Invite
-              </button>
-              <button 
-                onClick={() => setShowAssessmentModal(true)}
-                className="w-full btn-secondary py-2.5 flex items-center justify-center bg-dark-bg border border-dark-border"
-              >
-                <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-                Assign Assessment
               </button>
               <button 
                 onClick={() => setShowJobOfferModal(true)}
@@ -289,13 +278,6 @@ export default function CandidateProfileModal({ candidate, onClose }) {
         <ScheduleInterviewModal
           candidate={candidate}
           onClose={() => setShowScheduleModal(false)}
-        />
-      )}
-
-      {showAssessmentModal && (
-        <SendAssessmentModal
-          candidate={candidate}
-          onClose={() => setShowAssessmentModal(false)}
         />
       )}
 

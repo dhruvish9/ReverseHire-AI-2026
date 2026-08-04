@@ -65,6 +65,7 @@ export const analyticsService = {
 export const profileService = {
   getCandidates: () => api.get('/candidates/'),
   getCandidateById: (id) => api.get(`/candidates/${id}/`),
+  getAiSummary: (id) => api.get(`/candidates/${id}/ai-summary/`),
   getRecruiters: () => api.get('/recruiters/'),
 };
 

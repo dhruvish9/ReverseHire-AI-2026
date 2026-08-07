@@ -114,14 +114,19 @@ export default function Dashboard() {
             <div className="text-center p-4 rounded-2xl bg-dark-bg border border-dark-border min-w-[120px]">
               <p className="text-sm text-gray-400 font-semibold mb-1">Match Score</p>
               <motion.p initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring" }} className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-accent-cyan">
-                {profile.match_score}%
+                {profile.match_score > 0 ? `${profile.match_score}%` : 'N/A'}
               </motion.p>
             </div>
             <div className="text-center p-4 rounded-2xl bg-dark-bg border border-dark-border min-w-[120px]">
               <p className="text-sm text-gray-400 font-semibold mb-1">ATS Score</p>
               <motion.p initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", delay: 0.1 }} className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-accent-cyan">
-                {profile.ats_score}%
+                {profile.ats_score > 0 ? `${profile.ats_score}%` : 'N/A'}
               </motion.p>
+              {(!profile.ats_score || profile.ats_score === 0) && (
+                <button onClick={() => navigate('/resume-analyzer')} className="text-xs text-primary-400 hover:text-primary-300 mt-2 block w-full">
+                  Upload Resume
+                </button>
+              )}
             </div>
           </div>
         </motion.div>

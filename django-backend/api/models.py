@@ -63,8 +63,8 @@ class CandidateProfile(models.Model):
     
     # AI Scores
     languages_spoken = models.JSONField(default=list, blank=True)
-    ats_score = models.IntegerField(default=88)
-    career_intelligence_score = models.IntegerField(default=94)
+    ats_score = models.IntegerField(default=0)
+    career_intelligence_score = models.IntegerField(default=0)
     skills = models.JSONField(default=list)
     resume_text = models.TextField(blank=True)
     resume_category = models.CharField(max_length=100, blank=True)
@@ -80,7 +80,7 @@ class CandidateProfile(models.Model):
     github_languages = models.JSONField(default=list)
     ai_recommendations = models.JSONField(default=dict, blank=True)
     discoverable = models.BooleanField(default=True)
-    match_score = models.IntegerField(default=95)
+    match_score = models.IntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

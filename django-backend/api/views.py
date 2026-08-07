@@ -1601,21 +1601,21 @@ def candidate_notifications_api(request):
         from api.models import JobOffer, InterviewInvitation
         
         # Pending Offers
-        for off in JobOffer.objects.filter(candidate=candidate, status='pending').order_by('-updated_at')[:5]:
+        for off in JobOffer.objects.filter(candidate=candidate, status='pending').order_by('-created_at')[:5]:
             notifications.append({
                 "id": f"off_{off.id}",
                 "type": "offer",
                 "message": f"You received a new job offer for {off.job_posting.title if off.job_posting else 'a role'} from {off.recruiter.company.name if off.recruiter.company else 'a recruiter'}.",
-                "created_at": off.updated_at
+                "created_at": off.created_at
             })
             
         # Pending Interviews
-        for inv in InterviewInvitation.objects.filter(candidate=candidate, status='sent').order_by('-updated_at')[:5]:
+        for inv in InterviewInvitation.objects.filter(candidate=candidate, status='sent').order_by('-created_at')[:5]:
             notifications.append({
                 "id": f"inv_{inv.id}",
                 "type": "interview",
                 "message": f"{inv.recruiter.company.name if inv.recruiter.company else 'A recruiter'} sent you an interview invitation.",
-                "created_at": inv.updated_at
+                "created_at": inv.created_at
             })
             
         # Sort combined by most recent

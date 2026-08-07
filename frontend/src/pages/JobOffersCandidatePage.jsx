@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useJobOffers } from '../context/JobOfferContext';
 import DashboardLayout from '../components/DashboardLayout';
-import { Briefcase, CheckCircle, XCircle, FileText, Download } from 'lucide-react';
+import { Briefcase, CheckCircle, XCircle, FileText, Download, Eye } from 'lucide-react';
+import ViewOfferLetterModal from '../components/ViewOfferLetterModal';
 
 export default function JobOffersCandidatePage() {
   const { user } = useAuth();
   const { offers, updateOfferStatus, refreshOffers } = useJobOffers();
   const [loading, setLoading] = useState(true);
+  const [selectedOfferPdf, setSelectedOfferPdf] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -98,7 +100,15 @@ export default function JobOffersCandidatePage() {
                     </div>
 
                     <div className="bg-dark-card border border-dark-border rounded-lg p-4 mb-4">
-                      <h4 className="text-sm font-semibold text-gray-300 mb-2">Offer Details</h4>
+                      <div className="flex items-center justify-between mt-4 mb-2">
+                        <h4 className="text-sm font-semibold text-gray-300">Offer Details</h4>
+                        <button
+                          onClick={() => setSelectedOfferPdf(offer)}
+                          className="flex items-center text-primary-400 hover:text-primary-300 text-xs font-bold transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5 mr-1" /> View PDF
+                        </button>
+                      </div>
                       <p className="text-sm text-gray-400 whitespace-pre-wrap">{offer.offer_letter_text}</p>
                       <div className="mt-4 pt-4 border-t border-dark-border grid grid-cols-2 gap-4">
                         <div>
@@ -139,6 +149,10 @@ export default function JobOffersCandidatePage() {
           </div>
         )}
       </div>
+
+      {selectedOfferPdf && (
+        <ViewOfferLetterModal offer={selectedOfferPdf} onClose={() => setSelectedOfferPdf(null)} />
+      )}
     </DashboardLayout>
   );
 }

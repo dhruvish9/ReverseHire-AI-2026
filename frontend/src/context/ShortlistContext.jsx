@@ -12,6 +12,8 @@ export const ShortlistProvider = ({ children }) => {
   // Load from backend on mount, fallback to local storage
   useEffect(() => {
     const fetchShortlists = async () => {
+      if (!localStorage.getItem('access_token')) return;
+      
       try {
         const res = await profileService.getShortlists();
         const data = res.data.results ? res.data.results : res.data;

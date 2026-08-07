@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import RecruiterLayout from '../components/RecruiterLayout';
 import api from '../services/api';
 import { ArrowLeft, Save, Sparkles, AlertCircle, X, Check, Users } from 'lucide-react';
+import CandidateProfileModal from '../components/CandidateProfileModal';
 
 export default function JobEditorPage() {
   const { id } = useParams();
@@ -42,6 +43,7 @@ export default function JobEditorPage() {
   const [showRecommendations, setShowRecommendations] = useState(false);
   const [recommendations, setRecommendations] = useState([]);
   const [loadingRecs, setLoadingRecs] = useState(false);
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
 
   // AI Options state
   const [aiOptions, setAiOptions] = useState([]);
@@ -492,7 +494,10 @@ export default function JobEditorPage() {
                         <div className="bg-primary-500/10 border border-primary-500/30 text-primary-400 px-3 py-1 rounded-full font-bold text-sm mb-3">
                           {rec.score}% Match
                         </div>
-                        <button className="text-sm bg-white text-black hover:bg-gray-200 px-4 py-1.5 rounded-lg font-medium transition-colors">
+                        <button 
+                          onClick={() => setSelectedCandidate(rec.candidate)}
+                          className="text-sm bg-white text-black hover:bg-gray-200 px-4 py-1.5 rounded-lg font-medium transition-colors"
+                        >
                           View Profile
                         </button>
                       </div>
@@ -559,6 +564,13 @@ export default function JobEditorPage() {
             </div>
           </div>
         </div>
+      )}
+      
+      {selectedCandidate && (
+        <CandidateProfileModal
+          candidate={selectedCandidate}
+          onClose={() => setSelectedCandidate(null)}
+        />
       )}
     </RecruiterLayout>
   );

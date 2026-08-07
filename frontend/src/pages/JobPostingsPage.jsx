@@ -133,7 +133,7 @@ export default function JobPostingsPage() {
         ) : (
           <div className="divide-y divide-dark-border">
             {filteredJobs.map(job => (
-              <div key={job.id} className="p-6 hover:bg-dark-hover/50 transition-colors group">
+              <div key={job.id} className="p-6 hover:bg-dark-hover transition-colors group">
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">

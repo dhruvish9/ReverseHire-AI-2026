@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { profileService } from '../services/api';
-import { X, ChevronDown, User, Briefcase, MessageSquare, Settings, LogOut, Moon, Sun, Monitor, Bell } from 'lucide-react';
+import { X, ChevronDown, User, Briefcase, MessageSquare, Settings, LogOut, Moon, Sun, Monitor, Bell, Search } from 'lucide-react';
 
 const RecruiterLayout = ({ children }) => {
   const { user, profile, logout, theme, toggleTheme } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
@@ -115,11 +116,71 @@ const RecruiterLayout = ({ children }) => {
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
         {/* Top Header */}
         <header className="h-16 z-30 relative bg-dark-card border-b border-dark-border flex items-center justify-between px-8 flex-shrink-0">
-          <h1 className="text-xl font-semibold text-white truncate">
-            {navItems.find(item => item.path === location.pathname)?.name || 'Dashboard'}
-          </h1>
+          <div className="flex items-center space-x-3">
+            {(() => {
+              const currentItem = navItems.find(item => item.path === location.pathname);
+              if (currentItem) {
+                return (
+                  <>
+                    <div className="p-2 bg-primary-500/10 border border-primary-500/20 rounded-lg hidden sm:block">
+                      <svg className="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={currentItem.icon} />
+                      </svg>
+                    </div>
+                    <div>
+                      <h1 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-500 dark:from-white dark:to-gray-400 bg-clip-text text-transparent truncate">
+                        {currentItem.name}
+                      </h1>
+                      <div className="text-[10px] text-gray-500 font-bold tracking-widest uppercase mt-0.5">
+                        {profile?.company_details?.name ? `${profile.company_details.name} Workspace` : 'Recruiter Workspace'}
+                      </div>
+                    </div>
+                  </>
+                );
+              }
+              return (
+                <div>
+                  <h1 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-500 dark:from-white dark:to-gray-400 bg-clip-text text-transparent truncate">Dashboard</h1>
+                  <div className="text-[10px] text-gray-500 font-bold tracking-widest uppercase mt-0.5">Recruiter Workspace</div>
+                </div>
+              );
+            })()}
+          </div>
           <div className="flex items-center space-x-4 relative">
             
+            {/* Search Dropdown */}
+            <div className="relative">
+              <button 
+                onClick={() => setShowSearch(!showSearch)}
+                className="p-2 text-gray-400 hover:text-white rounded-full border border-dark-border hover:bg-dark-hover transition-colors"
+              >
+                <Search className="w-5 h-5" />
+              </button>
+
+              {showSearch && (
+                <div className="absolute right-0 top-12 mt-2 w-64 bg-white dark:bg-dark-card border border-gray-200 dark:border-dark-border rounded-xl shadow-2xl z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-gray-100 dark:border-dark-border bg-gray-50 dark:bg-dark-bg">
+                    <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Quick Navigate</h3>
+                  </div>
+                  <div className="max-h-60 overflow-y-auto py-1">
+                    {navItems.map((item) => (
+                      <Link
+                        key={item.name}
+                        to={item.path}
+                        onClick={() => setShowSearch(false)}
+                        className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-dark-hover transition-colors"
+                      >
+                        <svg className="mr-3 h-4 w-4 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={item.icon} />
+                        </svg>
+                        {item.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Theme Toggle */}
             <button
               onClick={() => toggleTheme(theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark')}

@@ -9,6 +9,8 @@ export const InterviewProvider = ({ children }) => {
 
   // Fetch from backend
   useEffect(() => {
+    if (!localStorage.getItem('access_token')) return;
+    
     import('../services/api').then(({ default: api }) => {
       api.get('/invitations/')
         .then(res => {

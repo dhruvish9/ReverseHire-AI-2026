@@ -44,7 +44,16 @@ class CandidateProfile(models.Model):
     country = models.CharField(max_length=100, blank=True)
     state = models.CharField(max_length=100, blank=True)
     city = models.CharField(max_length=100, blank=True)
-    location = models.CharField(max_length=100, default='San Francisco, CA (Remote)', blank=True)
+    location = models.CharField(max_length=100, blank=True)
+
+    def save(self, *args, **kwargs):
+        parts = [p for p in [self.city, self.country] if p]
+        if parts:
+            self.location = ', '.join(parts)
+        elif not self.location:
+            self.location = 'San Francisco, CA (Remote)'
+        super().save(*args, **kwargs)
+
     
     # Career Preferences
     desired_job_role = models.CharField(max_length=100, blank=True)

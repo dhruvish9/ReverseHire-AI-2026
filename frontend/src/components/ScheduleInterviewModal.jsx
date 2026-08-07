@@ -3,10 +3,10 @@ import Modal from './Modal';
 import { useInterviews } from '../context/InterviewContext';
 
 const INTERVIEWERS = [
-  'John Doe (Lead Engineer)',
-  'Jane Smith (Engineering Manager)',
-  'Sarah Connor (HR Manager)',
-  'Michael Scott (Regional Manager)'
+  'Rahul Sharma (Lead Engineer)',
+  'Priya Patel (Engineering Manager)',
+  'Anjali Gupta (HR Manager)',
+  'Vikram Singh (Regional Manager)'
 ];
 
 const TEMPLATES = {
@@ -148,6 +148,7 @@ export default function ScheduleInterviewModal({ candidate, onClose }) {
                 value={date} 
                 onChange={e => setDate(e.target.value)}
                 className="w-full bg-dark-bg border border-dark-border rounded-lg p-2.5 text-sm text-white focus:border-primary-500 outline-none"
+                style={{ colorScheme: 'dark' }}
               />
             </div>
             <div>
@@ -157,6 +158,7 @@ export default function ScheduleInterviewModal({ candidate, onClose }) {
                 value={time} 
                 onChange={e => setTime(e.target.value)}
                 className="w-full bg-dark-bg border border-dark-border rounded-lg p-2.5 text-sm text-white focus:border-primary-500 outline-none"
+                style={{ colorScheme: 'dark' }}
               />
             </div>
           </div>

@@ -12,6 +12,7 @@ export default {
           bg: 'rgb(var(--color-bg) / <alpha-value>)',
           card: 'rgb(var(--color-card) / <alpha-value>)',
           border: 'rgb(var(--color-border) / <alpha-value>)',
+          hover: 'rgb(var(--color-hover) / 0.05)',
         },
         primary: {
           50: '#f0f5ff',

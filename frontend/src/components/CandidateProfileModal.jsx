@@ -213,10 +213,10 @@ export default function CandidateProfileModal({ candidate, onClose }) {
             <div className="bg-dark-card border border-dark-border rounded-xl p-6">
               <h3 className="text-lg font-bold text-white mb-4">AI Recommendations</h3>
               <ul className="space-y-3">
-                {candidate.ai_recommendations?.recommendations?.slice(0, 4).map((rec, idx) => (
+                {(candidate.ai_recommendations?.recommendations || candidate.ai_recommendations?.roadmap)?.slice(0, 4).map((rec, idx) => (
                   <li key={idx} className="flex items-start">
                     <svg className="w-4 h-4 text-primary-500 mr-2 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-                    <span className="text-sm text-gray-300">{rec}</span>
+                    <span className="text-sm text-gray-300 line-clamp-3" title={rec}>{rec}</span>
                   </li>
                 )) || <li className="text-sm text-gray-500">No recommendations available.</li>}
               </ul>

@@ -666,7 +666,8 @@ def career_intelligence_api(request):
         elif occurrences == 1:
             matched = 58
         else:
-            matched = 65 # Default fallback
+            # Generate a pseudo-random but consistent matched score between 50 and 85 based on skill characters
+            matched = 50 + (sum(ord(c) for c in skill) % 36)
             
         required = min(98, matched + 12 + (len(skill) % 5)) # Slightly dynamic required score
         

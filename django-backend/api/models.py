@@ -83,6 +83,18 @@ class CandidateProfile(models.Model):
     match_score = models.IntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def save(self, *args, **kwargs):
+        # Calculate a baseline match score for the candidate's profile based on their stats
+        if self.ats_score > 0 or self.placement_readiness > 0 or getattr(self, 'career_intelligence_score', 0) > 0:
+            scores = [s for s in (self.ats_score, self.placement_readiness, getattr(self, 'career_intelligence_score', 0)) if s > 0]
+            if scores:
+                avg_score = sum(scores) / len(scores)
+                # Ensure the match score is a realistic percentage
+                calculated_match = int(min(99, max(60, avg_score)))
+                # Only update if it's currently 0 or we want it continuously refreshed
+                self.match_score = calculated_match
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"Candidate: {self.user.email} - {self.title}"
 

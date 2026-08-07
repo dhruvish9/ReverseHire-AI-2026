@@ -43,7 +43,7 @@ export default function CandidateProfileModal({ candidate, onClose }) {
               <div>
                 <h2 className="text-xl font-bold text-white">{candidate.first_name} {candidate.last_name}</h2>
                 <p className="text-primary-500 font-medium">{candidate.title}</p>
-                <p className="text-sm text-gray-400 mt-1">{candidate.location}</p>
+                <p className="text-sm text-gray-400 mt-1">{[candidate.city, candidate.country].filter(Boolean).join(', ') || candidate.location}</p>
               </div>
             </div>
             

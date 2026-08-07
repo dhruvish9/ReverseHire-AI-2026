@@ -475,7 +475,7 @@ export default function JobEditorPage() {
                           <h4 className="text-white font-medium">
                             {rec.candidate.user.first_name} {rec.candidate.user.last_name}
                           </h4>
-                          <p className="text-sm text-gray-400">{rec.candidate.title || 'Software Engineer'} • {rec.candidate.location || 'Remote'}</p>
+                          <p className="text-sm text-gray-400">{rec.candidate.title || 'Software Engineer'} • {[rec.candidate.city, rec.candidate.country].filter(Boolean).join(', ') || rec.candidate.location || 'Remote'}</p>
                           <div className="flex gap-2 mt-2">
                             {rec.candidate.skills.slice(0, 3).map(skill => (
                               <span key={skill} className="text-xs bg-dark-card border border-dark-border px-2 py-0.5 rounded text-gray-300">

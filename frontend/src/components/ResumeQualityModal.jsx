@@ -8,15 +8,15 @@ export default function ResumeQualityModal({ candidate, onClose }) {
   const baseScore = candidate.placement_readiness || 85;
   
   // Calculate proportional scores out of max points for each category
-  const technical = Math.min(20, Math.floor((baseScore / 100) * 20) + 1);
-  const projects = Math.min(20, Math.floor((baseScore / 100) * 20));
-  const communication = Math.min(15, Math.floor((baseScore / 100) * 15) + 2);
-  const leadership = Math.min(15, Math.floor((baseScore / 100) * 15));
-  const internships = Math.min(10, Math.floor((baseScore / 100) * 10) + 1);
-  const openSource = Math.min(10, Math.floor((baseScore / 100) * 10));
-  const achievements = Math.min(10, Math.floor((baseScore / 100) * 10) + 1);
+  const technical = Math.round((baseScore / 100) * 20);
+  const projects = Math.round((baseScore / 100) * 20);
+  const communication = Math.round((baseScore / 100) * 15);
+  const leadership = Math.round((baseScore / 100) * 15);
+  const internships = Math.round((baseScore / 100) * 10);
+  const openSource = Math.round((baseScore / 100) * 10);
+  const achievements = baseScore - (technical + projects + communication + leadership + internships + openSource);
 
-  const overallScore = Math.min(100, technical + projects + communication + leadership + internships + openSource + achievements);
+  const overallScore = baseScore;
 
   return (
     <Modal isOpen={!!candidate} onClose={onClose} title="Resume Quality Breakdown" maxWidth="max-w-2xl">

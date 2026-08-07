@@ -53,7 +53,7 @@ export default function SendJobOfferModal({ candidate, onClose }) {
             <p className="text-right">{new Date().toLocaleDateString()}</p>
             <div>
               <p className="font-bold">{candidate.first_name} {candidate.last_name}</p>
-              <p>{candidate.location || 'Candidate Address'}</p>
+              <p>{[candidate.city, candidate.country].filter(Boolean).join(', ') || candidate.location || 'Candidate Address'}</p>
             </div>
             <p>Dear {candidate.first_name},</p>
             <p>

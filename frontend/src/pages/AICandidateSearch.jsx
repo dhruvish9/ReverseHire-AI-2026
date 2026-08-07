@@ -291,7 +291,7 @@ export default function AICandidateSearch() {
                       <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-primary-500/20 text-primary-400 border border-primary-500/30">
                         {matchScore}% Overall Match
                       </span>
-                      <span className="text-xs text-gray-500 mt-1">{c.location || 'Remote'}</span>
+                      <span className="text-xs text-gray-500 mt-1">{[c.city, c.country].filter(Boolean).join(', ') || c.location || 'Remote'}</span>
                     </div>
                   </div>
                   

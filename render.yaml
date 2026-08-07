@@ -1,8 +1,8 @@
-services:
-  # Database
-  - type: psql
-    name: reversehire-db
+databases:
+  - name: reversehire-db
     plan: free
+
+services:
 
   # Backend
   - type: web

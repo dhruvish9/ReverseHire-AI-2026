@@ -1,8 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, ArrowRight, UserPlus, Building2, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-const FinalCTA = ({ onOpenAuth }) => {
+const FinalCTA = () => {
+  const navigate = useNavigate();
   return (
     <section className="relative py-24 md:py-32 bg-dark-bg overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
@@ -40,7 +42,7 @@ const FinalCTA = ({ onOpenAuth }) => {
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-5 pt-4">
               <button
-                onClick={() => onOpenAuth('signup')}
+                onClick={() => navigate('/signup')}
                 className="btn-primary w-full sm:w-auto text-lg !px-10 !py-5 font-bold flex items-center justify-center gap-3 shadow-2xl shadow-primary-500/40 hover:scale-105"
               >
                 <UserPlus className="w-6 h-6" />
@@ -49,7 +51,7 @@ const FinalCTA = ({ onOpenAuth }) => {
               </button>
 
               <button
-                onClick={() => onOpenAuth('signup')}
+                onClick={() => navigate('/signup')}
                 className="btn-secondary w-full sm:w-auto text-lg !px-9 !py-5 font-bold flex items-center justify-center gap-3 border-accent-purple/50 hover:border-accent-purple hover:bg-accent-purple/10 text-white"
               >
                 <Building2 className="w-6 h-6 text-accent-purple" />

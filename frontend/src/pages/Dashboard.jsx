@@ -193,11 +193,14 @@ export default function Dashboard() {
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {profile.github_languages?.length > 0 ? (
-                        profile.github_languages.map(lang => (
-                          <span key={lang} className="text-xs font-bold px-2 py-1 bg-white/5 rounded text-gray-300">
-                            {lang}
-                          </span>
-                        ))
+                        profile.github_languages.map((lang, idx) => {
+                          const langName = typeof lang === 'string' ? lang : lang.name;
+                          return (
+                            <span key={langName || idx} className="text-xs font-bold px-2 py-1 bg-white/5 rounded text-gray-300">
+                              {langName}
+                            </span>
+                          );
+                        })
                       ) : (
                         <span className="text-xs text-gray-500 font-semibold px-1 py-1">None found</span>
                       )}

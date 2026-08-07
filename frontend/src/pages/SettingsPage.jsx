@@ -11,9 +11,15 @@ export default function SettingsPage() {
   const [notificationsEnabled, setNotificationsEnabled] = React.useState(true);
   const [privacyPublic, setPrivacyPublic] = React.useState(profile?.discoverable ?? true);
   const [expressStatus, setExpressStatus] = React.useState(null);
+  
+  const [oldPassword, setOldPassword] = React.useState('');
+  const [newPassword, setNewPassword] = React.useState('');
+  const [confirmPassword, setConfirmPassword] = React.useState('');
+  const [pwdMsg, setPwdMsg] = React.useState({ type: '', text: '' });
+  const [isSubmittingPwd, setIsSubmittingPwd] = React.useState(false);
 
   React.useEffect(() => {
-    fetch('http://localhost:5000/api/express/system-status')
+    fetch('http://localhost:5001/api/express/system-status')
       .then(res => res.json())
       .then(data => setExpressStatus(data))
       .catch(err => console.log('Express API Error:', err));
@@ -29,6 +35,32 @@ export default function SettingsPage() {
     } catch (e) {
       console.error(e);
       setPrivacyPublic(!newValue);
+    }
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    if (newPassword !== confirmPassword) {
+      setPwdMsg({ type: 'error', text: 'New passwords do not match.' });
+      return;
+    }
+    if (newPassword.length < 6) {
+      setPwdMsg({ type: 'error', text: 'Password must be at least 6 characters.' });
+      return;
+    }
+    setIsSubmittingPwd(true);
+    setPwdMsg({ type: '', text: '' });
+    try {
+      const { authService } = await import('../services/api');
+      const res = await authService.changePassword({ old_password: oldPassword, new_password: newPassword });
+      setPwdMsg({ type: 'success', text: res.data.message || 'Password updated successfully!' });
+      setOldPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err) {
+      setPwdMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update password.' });
+    } finally {
+      setIsSubmittingPwd(false);
     }
   };
 
@@ -96,28 +128,56 @@ export default function SettingsPage() {
             )}
 
             {activeTab === 'privacy' && (
-            <div className="glass-panel p-6 space-y-6">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2"><Shield className="w-5 h-5"/> Privacy</h3>
+            <div className="space-y-6">
+              <div className="glass-panel p-6 space-y-6">
+                <h3 className="text-lg font-bold text-white flex items-center gap-2"><Shield className="w-5 h-5"/> Privacy</h3>
+                
+                {user?.role === 'candidate' ? (
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="text-white font-medium">Discoverable Profile</h4>
+                      <p className="text-sm text-gray-400">Allow recruiters to find your profile in AI search</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" checked={privacyPublic} onChange={handlePrivacyToggle} className="sr-only peer" />
+                      <div className="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="text-white font-medium">Company Visibility</h4>
+                      <p className="text-sm text-gray-400">Your company profile is always visible to candidates you invite.</p>
+                    </div>
+                  </div>
+                )}
+              </div>
               
-              {user?.role === 'candidate' ? (
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-white font-medium">Discoverable Profile</h4>
-                    <p className="text-sm text-gray-400">Allow recruiters to find your profile in AI search</p>
+              <div className="glass-panel p-6 space-y-4">
+                <h3 className="text-lg font-bold text-white mb-2">Change Password</h3>
+                {pwdMsg.text && (
+                  <div className={`p-3 rounded-lg text-sm ${pwdMsg.type === 'error' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'}`}>
+                    {pwdMsg.text}
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" checked={privacyPublic} onChange={handlePrivacyToggle} className="sr-only peer" />
-                    <div className="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
-                  </label>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between">
+                )}
+                <form onSubmit={handleChangePassword} className="space-y-4">
                   <div>
-                    <h4 className="text-white font-medium">Company Visibility</h4>
-                    <p className="text-sm text-gray-400">Your company profile is always visible to candidates you invite.</p>
+                    <label className="block text-sm text-gray-400 mb-1">Current Password</label>
+                    <input type="password" required value={oldPassword} onChange={e => setOldPassword(e.target.value)} className="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:outline-none transition-colors" />
                   </div>
-                </div>
-              )}
+                  <div>
+                    <label className="block text-sm text-gray-400 mb-1">New Password</label>
+                    <input type="password" required value={newPassword} onChange={e => setNewPassword(e.target.value)} className="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:outline-none transition-colors" />
+                  </div>
+                  <div>
+                    <label className="block text-sm text-gray-400 mb-1">Confirm New Password</label>
+                    <input type="password" required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-2 text-white focus:border-primary-500 focus:outline-none transition-colors" />
+                  </div>
+                  <button type="submit" disabled={isSubmittingPwd} className="px-6 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50">
+                    {isSubmittingPwd ? 'Updating...' : 'Update Password'}
+                  </button>
+                </form>
+              </div>
             </div>
             )}
             

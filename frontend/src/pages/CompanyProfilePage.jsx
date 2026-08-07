@@ -44,11 +44,12 @@ export default function CompanyProfilePage() {
   };
 
   const fetchTeamData = async () => {
-    // For MVP, we don't have a dedicated endpoint to fetch all recruiters of a company, 
-    // but we can fetch invitations.
     try {
       const invites = await api.get(`/team-invitations/`);
-      setInvitations(invites.data);
+      setInvitations(invites.data.results || invites.data || []);
+      const teamRes = await api.get(`/recruiters/`);
+      const teamList = teamRes.data.results || teamRes.data || [];
+      setTeam(teamList.filter(r => r.company === profile.company));
     } catch (err) {
       console.error(err);
     }
@@ -83,10 +84,12 @@ export default function CompanyProfilePage() {
         }
       });
       
-      const res = await api.put(`/companies/${company.id}/`, dataToSave, {
+      const res = await api.patch(`/companies/${company.id}/`, dataToSave, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       setCompany(res.data);
+      // Optional: Refresh global auth profile to update sidebar logo immediately
+      window.dispatchEvent(new Event('auth-refresh'));
       alert('Company details updated successfully!');
     } catch (err) {
       alert('Error updating company details.');
@@ -210,35 +213,22 @@ export default function CompanyProfilePage() {
 
   return (
     <RecruiterLayout>
-      <div className="mb-8">
-        {/* Cover Banner */}
-        <div className="h-48 w-full rounded-t-xl bg-dark-hover relative overflow-hidden">
-          {company.cover_banner ? (
-            <img src={company.cover_banner} alt="Cover" className="w-full h-full object-cover" />
+      <div className="mb-8 bg-dark-card border border-dark-border rounded-xl p-6 md:p-8 flex flex-col md:flex-row items-center md:items-start gap-6 shadow-sm">
+        <div className="w-24 h-24 shrink-0 rounded-xl border border-dark-border bg-dark-bg flex items-center justify-center overflow-hidden shadow-lg">
+          {company.logo ? (
+            <img src={company.logo.startsWith('http') ? company.logo : `http://localhost:8000${company.logo}`} alt="Logo" className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full bg-gradient-to-r from-dark-bg to-dark-card flex items-center justify-center text-gray-500">No Cover Banner</div>
+            <span className="text-4xl font-bold text-gray-400">{company.name.charAt(0)}</span>
           )}
-          <div className="absolute -bottom-10 left-8">
-            <div className="w-24 h-24 rounded-xl border-4 border-dark-bg bg-dark-card flex items-center justify-center overflow-hidden">
-              {company.logo ? (
-                <img src={company.logo.startsWith('http') ? company.logo : `http://localhost:8000${company.logo}`} alt="Logo" className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-3xl font-bold text-gray-400">{company.name.charAt(0)}</span>
-              )}
-            </div>
-          </div>
         </div>
-
-        <div className="mt-12 px-8 flex justify-between items-start">
-          <div>
-            <h1 className="text-3xl font-bold text-white flex items-center">
-              {company.name}
-              {company.is_verified && (
-                <svg className="w-6 h-6 text-primary-500 ml-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-              )}
-            </h1>
-            <p className="text-gray-400 mt-1">{company.industry} • {company.headquarters}</p>
-          </div>
+        <div className="text-center md:text-left">
+          <h1 className="text-3xl font-bold text-white flex items-center justify-center md:justify-start gap-2">
+            {company.name}
+            {company.is_verified && (
+              <svg className="w-6 h-6 text-primary-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            )}
+          </h1>
+          <p className="text-gray-400 mt-1.5">{company.industry} • {company.headquarters}</p>
         </div>
       </div>
 
@@ -275,10 +265,7 @@ export default function CompanyProfilePage() {
                   )}
                 </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Cover Banner URL</label>
-                <input type="url" value={formData.cover_banner || ''} onChange={e => setFormData({...formData, cover_banner: e.target.value})} className="input-field w-full" />
-              </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-1">Company Size</label>
                 <select value={formData.size} onChange={e => setFormData({...formData, size: e.target.value})} className="input-field w-full">
@@ -372,8 +359,44 @@ export default function CompanyProfilePage() {
             
             <div>
               <h3 className="text-lg font-bold text-white mb-4">Current Team Members</h3>
-              <p className="text-gray-500 text-sm mb-4">Team listing functionality is currently under development.</p>
-              {/* Future: Render team members list here */}
+              {team.length === 0 ? (
+                <p className="text-gray-500 text-sm mb-4">No team members found.</p>
+              ) : (
+                <div className="bg-dark-bg border border-dark-border rounded-lg overflow-hidden">
+                  <table className="min-w-full divide-y divide-dark-border">
+                    <thead className="bg-dark-hover">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Name / Email</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Position</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Role</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-dark-border">
+                      {team.map(member => (
+                        <tr key={member.id}>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <div className="flex-shrink-0 h-10 w-10 rounded-full bg-primary-900/30 border border-primary-500/20 flex items-center justify-center text-primary-400 font-bold">
+                                {member.user_email ? member.user_email.charAt(0).toUpperCase() : 'U'}
+                              </div>
+                              <div className="ml-4">
+                                <div className="text-sm font-medium text-white">{member.user_name || 'Team Member'}</div>
+                                <div className="text-sm text-gray-400">{member.user_email}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{member.position || 'N/A'}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-emerald-900/30 text-emerald-400 border border-emerald-800/50 capitalize">
+                              {(member.company_role || 'member').replace('_', ' ')}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
         )}

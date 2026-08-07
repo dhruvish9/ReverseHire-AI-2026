@@ -113,7 +113,7 @@ const AIFeatureShowcase = ({ onOpenDemo }) => {
     {
       title: "Skill Gap Analyzer",
       subtitle: "Actionable Keyword Upskilling",
-      desc: "Want to jump from $150k to $250k? Our AI identifies the exact missing technical skills holding back your profile.",
+      desc: "Want to jump from ₹150k to ₹250k? Our AI identifies the exact missing technical skills holding back your profile.",
       icon: AlertTriangle,
       color: "from-rose-500 to-amber-500",
       span: "lg:col-span-4"
@@ -134,7 +134,7 @@ const AIFeatureShowcase = ({ onOpenDemo }) => {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-radial from-primary-500/10 via-transparent to-transparent pointer-events-none blur-3xl" />
 
       <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
-        
+
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan text-xs font-bold uppercase tracking-wider">
@@ -193,36 +193,23 @@ const AIFeatureShowcase = ({ onOpenDemo }) => {
                     </div>
                   )}
                 </div>
-
-                <div className="pt-6 mt-6 border-t border-dark-border/60 flex items-center justify-between text-xs font-bold text-primary-400 group-hover:text-primary-300">
-                  <span className="flex items-center gap-1">
-                    <span>Try Feature in Interactive Demo</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </span>
-                  <Sparkles className="w-4 h-4 text-accent-cyan opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
+                <button
+                  onClick={onOpenDemo}
+                  className="btn-secondary w-full sm:w-auto text-base !px-7 !py-4 font-semibold flex items-center justify-center gap-2.5 border-primary-500/30 hover:border-primary-500/80"
+                >
+                  <div className="pt-6 mt-6 border-t border-dark-border/60 flex items-center justify-between text-xs font-bold text-primary-400 group-hover:text-primary-300">
+                    <span className="flex items-center gap-1">
+                      <span>Try Feature in Interactive Demo</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  </div>
+                </button>
               </motion.div>
             );
           })}
         </div>
 
-        {/* CTA banner below Bento */}
-        <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-primary-900/30 via-accent-purple/20 to-primary-900/30 border border-primary-500/40 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl">
-          <div className="space-y-1 text-center sm:text-left">
-            <h4 className="text-xl font-bold text-white flex items-center justify-center sm:justify-start gap-2">
-              <span>Ready to test the Scikit-Learn AI Engine live?</span>
-              <Sparkles className="w-5 h-5 text-primary-400" />
-            </h4>
-            <p className="text-sm text-gray-300">Paste your resume text or search candidate vectors right now in our live sandbox.</p>
-          </div>
-          <button
-            onClick={onOpenDemo}
-            className="btn-primary shrink-0 py-3.5 px-7 font-bold text-sm shadow-lg shadow-primary-500/30 flex items-center gap-2"
-          >
-            <span>Launch Live AI Demo</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+
 
       </div>
     </section>

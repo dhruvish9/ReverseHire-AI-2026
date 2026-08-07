@@ -97,22 +97,48 @@ def calculate_ats_score(text, extracted_skills=None):
     if has_link: contact_score += 6
     
     # 3. Technical Skill Score (up to 30 pts)
+    from ai_service.pipeline import predict_ats_score, predict_resume_category, calculate_keyword_match, predict_experience_level
+
+    # Extract features for ATS ML Model
     if extracted_skills is None:
         extracted_skills = extract_skills(cleaned_text)
+    
     skill_count = len(extracted_skills)
-    skill_score = min(30, int(skill_count * 3.5))
     
     # 4. Action Verbs & Quantifiable Achievements (up to 30 pts)
     action_verbs = ["developed", "architected", "engineered", "designed", "implemented", "optimized", "built", "spearheaded", "led", "boosted", "reduced", "scaled", "integrated", "automated"]
     verb_count = sum(1 for verb in action_verbs if verb in lower_text)
     has_numbers = len(re.findall(r'\b\d+%\b|\b\d+x\b|\$\d+|\b\d+\s*(users|clients|requests|ms|seconds|hours)', lower_text))
     
+    skill_score = min(30, int(skill_count * 3.5))
     action_score = min(15, verb_count * 3)
     quant_score = min(15, has_numbers * 5)
     impact_score = action_score + quant_score
+
     
-    total_score = min(100, word_score + contact_score + skill_score + impact_score)
+    cat = predict_resume_category(cleaned_text)
+    keyword_match = calculate_keyword_match(cleaned_text, cat)
+    exp_level = predict_experience_level(cleaned_text)
     
+    exp_years = 2.0
+    if exp_level == "Mid-Level": exp_years = 5.0
+    elif exp_level == "Senior": exp_years = 10.0
+    
+    has_github = 1 if bool(re.search(r'github\.com', lower_text)) else 0
+    has_certifications = 1 if bool(re.search(r'certif', lower_text)) else 0
+    
+    ats_features = {
+        'experience_years': exp_years,
+        'num_skills': len(extracted_skills),
+        'num_projects': 3,
+        'has_github': has_github,
+        'has_certifications': has_certifications,
+        'keyword_match_score': keyword_match,
+        'education_level': 3
+    }
+    
+    total_score = predict_ats_score(ats_features)
+    total_score = max(0.0, min(100.0, total_score))    
     # Generate actionable AI recommendations
     suggestions = []
     if not has_email or not has_phone:
@@ -122,7 +148,7 @@ def calculate_ats_score(text, extracted_skills=None):
     if skill_count < 6:
         suggestions.append("Include more technical keywords from our industry taxonomy (e.g., Docker, CI/CD, React, AWS).")
     if has_numbers < 2:
-        suggestions.append("Quantify your accomplishments! Use metrics, percentages, and dollar amounts (e.g., 'Reduced latency by 35%').")
+        suggestions.append("Quantify your accomplishments! Use metrics, percentages, and indian rupee amounts (e.g., 'Reduced latency by 35%').")
     if verb_count < 3:
         suggestions.append("Use strong action verbs (e.g., 'Architected', 'Spearheaded', 'Engineered') to start bullet points.")
     if not suggestions:
@@ -210,10 +236,19 @@ def rank_candidates_for_recruiter(search_query, candidate_list):
             
             ranked = []
             for idx, c in enumerate(candidate_list):
-                sim_score = int(similarities[idx] * 100)
+                # Cosine similarity for query vs doc is usually 0.1 - 0.4.
+                # We normalize this to look like a realistic ATS match percentage (0-100).
+                raw_sim = similarities[idx]
+                normalized_sim = min(95, int(raw_sim * 250))
+                
+                # Boost if the job title matches candidate title
+                title_lower = c.get('title', '').lower()
+                if title_lower and title_lower in search_query.lower():
+                    normalized_sim = max(normalized_sim, 85)
+                
                 # Boost match score with their career intelligence
-                combined_match = min(99, int((sim_score * 0.7) + (c.get("career_intelligence_score", 70) * 0.3)))
-                final_score = max(45, combined_match if sim_score > 5 else 40)
+                combined_match = min(99, int((normalized_sim * 0.7) + (c.get("career_intelligence_score", 70) * 0.3)))
+                final_score = max(45, combined_match if normalized_sim > 5 else 40)
                 
                 c_copy = dict(c)
                 
@@ -222,7 +257,7 @@ def rank_candidates_for_recruiter(search_query, candidate_list):
                 has_edu = bool(c_copy.get('education'))
                 
                 breakdown = {
-                    "skills": min(99, final_score + int(sim_score * 0.1)),
+                    "skills": min(99, final_score + int(normalized_sim * 0.1)),
                     "projects": min(99, final_score + (5 if c_copy.get('projects') else -10)),
                     "resume": min(99, final_score + 2),
                     "github": min(99, final_score + 8) if has_github else 0,

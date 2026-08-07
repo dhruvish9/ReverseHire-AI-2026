@@ -1,9 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight, Play, CheckCircle2, ShieldCheck, Star, TrendingUp, Users, Award, Zap } from 'lucide-react';
+import { ArrowRight, Sparkles, CheckCircle2, Star, Users, Play, ShieldCheck, Award, TrendingUp } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { FaGithub } from 'react-icons/fa';
 
-const HeroSection = ({ onOpenAuth, onOpenDemo }) => {
+const HeroSection = ({ onOpenDemo }) => {
+  const navigate = useNavigate();
   return (
     <section id="home" className="relative pt-36 pb-24 md:pt-44 md:pb-32 overflow-hidden">
       {/* Aurora Background Glows */}
@@ -41,7 +43,7 @@ const HeroSection = ({ onOpenAuth, onOpenDemo }) => {
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
               <button
-                onClick={() => onOpenAuth('signup')}
+                onClick={() => navigate('/signup')}
                 className="btn-primary w-full sm:w-auto text-base !px-8 !py-4 font-bold flex items-center justify-center gap-2.5 shadow-xl shadow-primary-500/30 hover:scale-105"
               >
                 <span>Get Discoverable Free</span>

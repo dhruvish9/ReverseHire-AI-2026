@@ -47,13 +47,20 @@ export const AuthProvider = ({ children }) => {
     };
     fetchUser();
 
-    // Listen for unauthorized events
+    // Listen for unauthorized events and refresh events
     const handleUnauthorized = () => {
       setUser(null);
       setProfile(null);
     };
+    const handleRefresh = () => {
+      fetchUser();
+    };
     window.addEventListener('auth-unauthorized', handleUnauthorized);
-    return () => window.removeEventListener('auth-unauthorized', handleUnauthorized);
+    window.addEventListener('auth-refresh', handleRefresh);
+    return () => {
+      window.removeEventListener('auth-unauthorized', handleUnauthorized);
+      window.removeEventListener('auth-refresh', handleRefresh);
+    };
   }, []);
 
   const login = async (email, password, rememberMe = true) => {
@@ -116,21 +123,21 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const oauthSignIn = async (provider, role = 'candidate') => {
+  const oauthSignIn = async (provider, credentials, role = 'candidate') => {
     setError(null);
     try {
-      // Simulate OAuth popup & token exchange with backend
-      const mockEmail = provider === 'google' ? `dev.${role}@gmail.com` : `octocat.${role}@github.io`;
-      const mockName = provider === 'google' ? `Google ${role.title()} User` : `GitHub ${role.title()} Developer`;
-      
-      const response = await authService.oauthLogin({
+      const payload = {
         provider,
-        email: mockEmail,
-        name: mockName,
-        id: `${provider}_${Date.now()}`,
         role,
-        avatar_url: provider === 'github' ? 'https://github.githubassets.com/images/modules/logos_page/Octocat.png' : 'https://www.google.com/favicon.ico'
-      });
+      };
+      
+      if (provider === 'google') {
+        payload.token = credentials; // This will be the Google credential/token
+      } else if (provider === 'github') {
+        payload.code = credentials; // This will be the GitHub code
+      }
+
+      const response = await authService.oauthLogin(payload);
 
       const { user, profile, tokens } = response.data;
       localStorage.setItem('access_token', tokens.access);

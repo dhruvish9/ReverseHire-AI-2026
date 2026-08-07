@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { Send, User, MessageSquare } from 'lucide-react';
 import api from '../services/api';
 
-const SOCKET_SERVER_URL = 'http://localhost:5000';
+const SOCKET_SERVER_URL = 'http://localhost:5001';
 
 export default function Messages() {
   const { user, profile } = useAuth();
@@ -89,8 +89,11 @@ export default function Messages() {
   };
 
   const getChatName = (inv) => {
+    if (!inv) return 'Unknown';
     if (isRecruiter) {
-      return `${inv.candidate.first_name} ${inv.candidate.last_name}`;
+      const cand = inv.candidate_details;
+      if (!cand) return 'Unknown Candidate';
+      return `${cand.first_name || ''} ${cand.last_name || ''}`.trim() || 'Unknown Candidate';
     } else {
       const comp = inv.recruiter_details?.company_details;
       return comp ? comp.name : 'Recruiter';

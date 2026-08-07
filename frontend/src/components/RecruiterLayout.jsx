@@ -1,11 +1,30 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { profileService } from '../services/api';
+import { X, ChevronDown, User, Briefcase, MessageSquare, Settings, LogOut, Moon, Sun, Monitor, Bell } from 'lucide-react';
 
 const RecruiterLayout = ({ children }) => {
-  const { user, profile, logout } = useAuth();
+  const { user, profile, logout, theme, toggleTheme } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const res = await profileService.getNotifications();
+        if (res.data && Array.isArray(res.data)) {
+          setNotifications(res.data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch notifications", err);
+      }
+    };
+    fetchNotifications();
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -24,6 +43,7 @@ const RecruiterLayout = ({ children }) => {
     { name: 'Candidate Shortlists', path: '/recruiter/shortlist', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
     { name: 'Invitations & Offers', path: '/recruiter/invitations', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' },
     { name: 'Messages', path: '/recruiter/messages', icon: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z' },
+    { name: 'Premium Passes', path: '/recruiter/premium', icon: 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z' },
     { name: 'Settings', path: '/recruiter/settings', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' }
   ];
 
@@ -36,7 +56,7 @@ const RecruiterLayout = ({ children }) => {
             <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center text-white font-bold">
               R
             </div>
-            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
+            <span className="text-xl font-bold text-gray-900 dark:text-white">
               ReverseHire
             </span>
           </Link>
@@ -78,7 +98,7 @@ const RecruiterLayout = ({ children }) => {
               )}
             </div>
             <div className="ml-3 truncate">
-              <p className="text-sm font-medium text-white truncate">{user?.profile?.company_details?.name || 'Recruiter'}</p>
+              <p className="text-sm font-medium text-white truncate">{profile?.company_details?.name || 'Recruiter'}</p>
               <p className="text-xs font-medium text-gray-500 truncate">{user?.email}</p>
             </div>
           </div>
@@ -92,19 +112,119 @@ const RecruiterLayout = ({ children }) => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden">
+      <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
         {/* Top Header */}
-        <header className="h-16 bg-dark-card border-b border-dark-border flex items-center justify-between px-8 flex-shrink-0">
+        <header className="h-16 z-30 relative bg-dark-card border-b border-dark-border flex items-center justify-between px-8 flex-shrink-0">
           <h1 className="text-xl font-semibold text-white truncate">
             {navItems.find(item => item.path === location.pathname)?.name || 'Dashboard'}
           </h1>
-          <div className="flex items-center space-x-4">
-            <button className="text-gray-400 hover:text-white relative">
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
-              <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-dark-card"></span>
+          <div className="flex items-center space-x-4 relative">
+            
+            {/* Theme Toggle */}
+            <button
+              onClick={() => toggleTheme(theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark')}
+              className="p-2 text-gray-400 hover:text-white rounded-full border border-dark-border hover:bg-dark-hover transition-colors"
+            >
+              {theme === 'light' ? <Sun className="w-5 h-5" /> : theme === 'dark' ? <Moon className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
             </button>
+
+            {/* Notification Bell */}
+            <div className="relative">
+              <button 
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="text-gray-400 hover:text-white relative p-2 rounded-full border border-dark-border hover:bg-dark-hover transition-colors"
+              >
+                <Bell className="w-5 h-5" />
+                {notifications.length > 0 && (
+                  <span className="absolute top-0 right-0 block h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-dark-card border border-dark-bg"></span>
+                )}
+              </button>
+
+              {showNotifications && (
+                <div className="absolute right-0 top-12 mt-2 w-80 bg-white dark:bg-dark-card border border-gray-200 dark:border-dark-border rounded-xl shadow-2xl z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-gray-100 dark:border-dark-border flex justify-between items-center bg-gray-50 dark:bg-dark-bg">
+                    <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Notifications</h3>
+                    <div className="flex items-center gap-3">
+                      <span onClick={() => setNotifications([])} className="text-xs text-primary-400 hover:text-primary-300 cursor-pointer transition-colors">Mark all as read</span>
+                      <button onClick={() => setShowNotifications(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {notifications.length === 0 ? (
+                      <div className="px-4 py-8 text-center flex flex-col items-center justify-center space-y-2">
+                        <Bell className="w-8 h-8 text-gray-400 dark:text-gray-500" />
+                        <p className="text-gray-500 dark:text-gray-400 text-sm">No new notifications</p>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-gray-100 dark:divide-dark-border">
+                        {notifications.map(notif => (
+                          <div key={notif.id} className="px-4 py-3 hover:bg-gray-50 dark:hover:bg-dark-hover transition-colors">
+                            <p className="text-sm text-gray-700 dark:text-gray-200">{notif.message}</p>
+                            <p className="text-xs text-gray-500 mt-1">{new Date(notif.created_at).toLocaleString()}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* User Dropdown */}
+            <div className="relative">
+              <button 
+                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-primary-500/50 hover:border-primary-500 hover:bg-primary-500/5 transition-colors bg-white dark:bg-dark-bg text-gray-900 dark:text-white"
+              >
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-accent-purple flex items-center justify-center text-white font-bold text-sm shadow-inner">
+                  {user?.first_name ? user.first_name[0] : user?.email?.[0]?.toUpperCase()}
+                </div>
+                <span className="text-sm font-semibold hidden sm:block">
+                  {user?.first_name ? `${user.first_name} ${user.last_name || ''}` : user?.email?.split('@')[0]}
+                </span>
+                <ChevronDown className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+              </button>
+
+              {userDropdownOpen && (
+                <div className="absolute right-0 top-12 mt-2 w-56 bg-white dark:bg-dark-card border border-gray-200 dark:border-dark-border rounded-2xl shadow-2xl z-50 overflow-hidden py-2">
+                  <div className="px-4 py-2 border-b border-gray-100 dark:border-dark-border mb-2">
+                    <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                      {user?.first_name ? `${user.first_name} ${user.last_name || ''}` : user?.email?.split('@')[0]}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
+                  </div>
+                  
+                  <Link to="/recruiter/company" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                    <User className="w-4 h-4" />
+                    Company Profile
+                  </Link>
+                  <Link to="/recruiter/jobs" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                    <Briefcase className="w-4 h-4" />
+                    Job Postings
+                  </Link>
+                  <Link to="/recruiter/messages" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                    <MessageSquare className="w-4 h-4" />
+                    Messages
+                  </Link>
+                  <Link to="/recruiter/settings" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors mb-2">
+                    <Settings className="w-4 h-4" />
+                    Settings
+                  </Link>
+                  
+                  <div className="border-t border-gray-100 dark:border-dark-border pt-2">
+                    <button 
+                      onClick={async () => { await logout(); navigate('/'); }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-rose-600 dark:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors text-left"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Log Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

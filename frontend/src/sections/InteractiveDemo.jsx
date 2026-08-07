@@ -21,7 +21,7 @@ Principal AI Architect | OpenAI (2022 - Present)
 - Designed vector search indexing with LangChain, Pinecone, and PostgreSQL pgvector for RAG applications.
 
 Senior Software Engineer, ML | Stripe (2019 - 2022)
-- Built real-time fraud detection NLP classifiers with Scikit-learn and XGBoost processing $1B+ daily volume.
+- Built real-time fraud detection NLP classifiers with Scikit-learn and XGBoost processing ₹1B+ daily volume.
 - Managed microservices in Python, Django REST Framework, Docker, and AWS ECS.
 
 SKILLS
@@ -42,7 +42,7 @@ Cloud & DevOps: AWS (EKS, EC2, S3), Kubernetes, Docker, Terraform, CI/CD`;
 
   // Tab 3: Career Copilot state
   const [chatMessages, setChatMessages] = useState([
-    { role: 'assistant', text: "Hello! I am your ReverseHire AI Career Copilot. Ask me how to optimize your resume keywords, negotiate a $250k+ compensation package, or prepare for Staff Engineer system design interviews!" }
+    { role: 'assistant', text: "Hello! I am your ReverseHire AI Career Copilot. Ask me how to optimize your resume keywords, negotiate a ₹250k+ compensation package, or prepare for Staff Engineer system design interviews!" }
   ]);
   const [copilotInput, setCopilotInput] = useState('');
   const [copilotLoading, setCopilotLoading] = useState(false);
@@ -142,9 +142,9 @@ Cloud & DevOps: AWS (EKS, EC2, S3), Kubernetes, Docker, Terraform, CI/CD`;
       setChatMessages(prev => [...prev, { role: 'assistant', text: response.data.reply }]);
     } catch (err) {
       setTimeout(() => {
-        let reply = "As your AI Career Copilot, I recommend highlighting quantitative metrics in your bullets (e.g., 'reduced inference latency by 45%'). For compensation, target $220k base + equity for Senior AI roles in current 2026 tech benchmarks.";
+        let reply = "As your AI Career Copilot, I recommend highlighting quantitative metrics in your bullets (e.g., 'reduced inference latency by 45%'). For compensation, target ₹220k base + equity for Senior AI roles in current 2026 tech benchmarks.";
         if (userQ.toLowerCase().includes('salary') || userQ.toLowerCase().includes('money')) {
-          reply = "In 2026, Principal AI Engineers command $200k - $280k base salary with substantial RSU packages. Make sure your profile lists verified GitHub contributions to stand out during salary negotiations.";
+          reply = "In 2026, Principal AI Engineers command ₹200k - ₹280k base salary with substantial RSU packages. Make sure your profile lists verified GitHub contributions to stand out during salary negotiations.";
         }
         setChatMessages(prev => [...prev, { role: 'assistant', text: reply }]);
       }, 1000);
@@ -411,7 +411,7 @@ Cloud & DevOps: AWS (EKS, EC2, S3), Kubernetes, Docker, Terraform, CI/CD`;
                           <div className="grid grid-cols-2 gap-2 text-xs text-gray-400 p-3 rounded-xl bg-dark-card border border-dark-border/60">
                             <div>Experience: <span className="text-white font-semibold">{cand.experience_years} years</span></div>
                             <div>Location: <span className="text-white font-semibold">{cand.location}</span></div>
-                            <div>Expected: <span className="text-emerald-400 font-bold">${(cand.expected_salary_min/1000)}k - ${(cand.expected_salary_max/1000)}k</span></div>
+                            <div>Expected: <span className="text-emerald-400 font-bold">₹{(cand.expected_salary_min/1000)}k - ₹{(cand.expected_salary_max/1000)}k</span></div>
                             <div className="flex items-center gap-1">GitHub: <span className="text-amber-400 font-bold flex items-center">{cand.github_stars} <Star className="w-3 h-3 fill-current ml-0.5" /></span></div>
                           </div>
 
@@ -518,7 +518,7 @@ Cloud & DevOps: AWS (EKS, EC2, S3), Kubernetes, Docker, Terraform, CI/CD`;
                   type="text"
                   value={copilotInput}
                   onChange={(e) => setCopilotInput(e.target.value)}
-                  placeholder="Ask a question (e.g., 'How do I negotiate a $250k AI Engineer salary at OpenAI?')..."
+                  placeholder="Ask a question (e.g., 'How do I negotiate a ₹250k AI Engineer salary at OpenAI?')..."
                   className="w-full px-4 py-3 text-sm bg-dark-bg border border-dark-border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-colors"
                 />
                 <button

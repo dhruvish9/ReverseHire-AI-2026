@@ -15,7 +15,7 @@ import {
 const COLORS = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
 
 export default function RecruiterDashboard() {
-  const { profile } = useAuth();
+  const { profile, theme } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,7 +25,7 @@ export default function RecruiterDashboard() {
         const token = localStorage.getItem('access_token');
         const [djangoRes, expressRes] = await Promise.all([
           api.get('/recruiter-dashboard-stats/'),
-          fetch('http://localhost:5000/api/express/recruiter-stats', {
+          fetch('http://localhost:5001/api/express/recruiter-stats', {
               headers: { Authorization: `Bearer ${token}` }
             }).then(r => r.json()).catch(() => ({}))
         ]);
@@ -68,13 +68,10 @@ export default function RecruiterDashboard() {
     { title: "Active Jobs", value: kpis.active_jobs, icon: <Activity size={20} />, color: "text-green-400", bg: "bg-green-400/10" },
     { title: "Draft Jobs", value: kpis.draft_jobs, icon: <FileText size={20} />, color: "text-gray-400", bg: "bg-gray-400/10" },
     { title: "Total Applicants", value: kpis.total_applicants, icon: <Users size={20} />, color: "text-purple-400", bg: "bg-purple-400/10" },
-    { title: "AI Matches Today", value: kpis.ai_matches_today, icon: <Zap size={20} />, color: "text-yellow-400", bg: "bg-yellow-400/10" },
     { title: "Interviews", value: kpis.interviews_scheduled, icon: <Calendar size={20} />, color: "text-pink-400", bg: "bg-pink-400/10" },
     { title: "Offers Sent", value: kpis.offers_sent, icon: <Award size={20} />, color: "text-indigo-400", bg: "bg-indigo-400/10" },
     { title: "Acceptance Rate", value: kpis.offer_acceptance_rate || '78%', icon: <ThumbsUp size={20} />, color: "text-emerald-400", bg: "bg-emerald-400/10" },
-    { title: "Time to Hire", value: `${kpis.time_to_hire_days || 21} Days`, icon: <Clock size={20} />, color: "text-cyan-400", bg: "bg-cyan-400/10" },
     { title: "Avg ATS Score", value: kpis.avg_ats_score, icon: <CheckCircle size={20} />, color: "text-teal-400", bg: "bg-teal-400/10" },
-    { title: "Avg Match %", value: kpis.avg_match_score, icon: <Star size={20} />, color: "text-orange-400", bg: "bg-orange-400/10" },
   ];
 
   const getActivityIcon = (type) => {
@@ -86,6 +83,10 @@ export default function RecruiterDashboard() {
       default: return <Activity className="text-gray-400" size={18} />;
     }
   };
+
+  const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const axisColor = isDark ? '#9ca3af' : '#6b7280';
+  const yAxisCategoryColor = isDark ? '#e5e7eb' : '#374151';
 
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
@@ -146,7 +147,7 @@ export default function RecruiterDashboard() {
       )}
 
       {/* KPIs Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4 mb-8">
         {kpiCards.map((kpi, idx) => (
           <div key={idx} className="bg-dark-card border border-dark-border rounded-xl p-5 hover:border-dark-hover transition-colors group">
             <div className="flex items-center justify-between mb-3">
@@ -177,8 +178,8 @@ export default function RecruiterDashboard() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
-                <XAxis dataKey="day" stroke="#9ca3af" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="#9ca3af" fontSize={12} tickLine={false} axisLine={false} />
+                <XAxis dataKey="day" stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Area type="monotone" dataKey="applications" name="Applications" stroke="#8b5cf6" strokeWidth={3} fillOpacity={1} fill="url(#colorApps)" />
               </AreaChart>
@@ -193,8 +194,8 @@ export default function RecruiterDashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.hiring_funnel} layout="vertical" margin={{ top: 10, right: 30, left: 30, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#374151" horizontal={false} />
-                <XAxis type="number" stroke="#9ca3af" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis dataKey="stage" type="category" stroke="#e5e7eb" fontSize={12} tickLine={false} axisLine={false} width={80} />
+                <XAxis type="number" stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis dataKey="stage" type="category" stroke={yAxisCategoryColor} fontSize={12} tickLine={false} axisLine={false} width={80} />
                 <Tooltip cursor={{ fill: '#1f2937' }} content={<CustomTooltip />} />
                 <Bar dataKey="count" name="Candidates" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={24} />
               </BarChart>
@@ -211,8 +212,8 @@ export default function RecruiterDashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.skills_demand} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
-                <XAxis dataKey="skill" stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="#9ca3af" fontSize={12} tickLine={false} axisLine={false} />
+                <XAxis dataKey="skill" stroke={axisColor} fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip cursor={{ fill: '#1f2937' }} content={<CustomTooltip />} />
                 <Bar dataKey="count" name="Demand" fill="#10b981" radius={[4, 4, 0, 0]} barSize={20} />
               </BarChart>
@@ -226,8 +227,8 @@ export default function RecruiterDashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.most_applied_jobs} layout="vertical" margin={{ top: 10, right: 10, left: 60, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#374151" horizontal={false} />
-                <XAxis type="number" stroke="#9ca3af" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis dataKey="job" type="category" stroke="#e5e7eb" fontSize={10} tickLine={false} axisLine={false} width={120} />
+                <XAxis type="number" stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis dataKey="job" type="category" stroke={yAxisCategoryColor} fontSize={10} tickLine={false} axisLine={false} width={120} />
                 <Tooltip cursor={{ fill: '#1f2937' }} content={<CustomTooltip />} />
                 <Bar dataKey="applicants" name="Applicants" fill="#f59e0b" radius={[0, 4, 4, 0]} barSize={16} />
               </BarChart>

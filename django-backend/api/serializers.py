@@ -258,7 +258,7 @@ class CandidateShortlistSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = __import__('api.models', fromlist=['CandidateShortlist']).CandidateShortlist
-        fields = ('id', 'recruiter', 'candidate', 'candidate_details', 'status', 'notes', 'created_at')
+        fields = ('id', 'recruiter', 'candidate', 'candidate_details', 'stage', 'notes', 'created_at')
         read_only_fields = ('id', 'recruiter', 'created_at')
 
 class JobOfferSerializer(serializers.ModelSerializer):

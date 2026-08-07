@@ -16,7 +16,7 @@ const io = new Server(server, {
   }
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 const DJANGO_API_URL = process.env.DJANGO_API_URL || 'http://localhost:8000';
 
 // Setup Nodemailer Ethereal for testing
@@ -103,7 +103,7 @@ app.get('/api/express/recruiter-stats', async (req, res) => {
 
     const activeJobs = jobs.filter(j => j.status === 'open').length;
     const totalApplicants = shortlists.length;
-    const offersSent = shortlists.filter(s => s.stage === 'offer').length;
+    const offersSent = shortlists.filter(s => ['offer', 'hired'].includes(s.stage)).length;
 
     res.status(200).json({
       source: 'Express.js Aggregator',

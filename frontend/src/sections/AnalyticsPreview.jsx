@@ -71,7 +71,7 @@ const AnalyticsPreview = () => {
                 }`}
               >
                 <DollarSign className="w-4 h-4" />
-                <span>2026 Salary Benchmarks ($k)</span>
+                <span>2026 Salary Benchmarks (₹k)</span>
               </button>
               <button
                 onClick={() => setActiveChart('parsing')}
@@ -94,7 +94,7 @@ const AnalyticsPreview = () => {
             <div>
               <h3 className="text-lg font-bold text-white">
                 {activeChart === 'demand' && 'Monthly Interview Request Growth by Tech Stack (2026)'}
-                {activeChart === 'salary' && 'Average vs Top 10% Guaranteed Base Salaries ($k USD)'}
+                {activeChart === 'salary' && 'Average vs Top 10% Guaranteed Base Salaries (₹k INR)'}
                 {activeChart === 'parsing' && 'Scikit-Learn TF-IDF vs Regex ATS Parsing Accuracy'}
               </h3>
               <p className="text-xs text-gray-400 mt-0.5">Aggregated from 48,900+ real AI resume analyses and recruiter invitations</p>
@@ -138,11 +138,11 @@ const AnalyticsPreview = () => {
                   <YAxis stroke="#94a3b8" fontSize={12} unit="k" />
                   <Tooltip
                     contentStyle={{ backgroundColor: '#0f1422', borderColor: '#1e273f', borderRadius: '12px', color: '#fff' }}
-                    formatter={(val) => [`$${val},000 USD`, '']}
+                    formatter={(val) => [`₹${val},000 INR`, '']}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
-                  <Bar dataKey="avgSalary" fill="#3b82f6" radius={[6, 6, 0, 0]} name="Average Base Salary ($k)" />
-                  <Bar dataKey="top10Percent" fill="#8b5cf6" radius={[6, 6, 0, 0]} name="Top 10% Talent ($k)" />
+                  <Bar dataKey="avgSalary" fill="#3b82f6" radius={[6, 6, 0, 0]} name="Average Base Salary (₹k)" />
+                  <Bar dataKey="top10Percent" fill="#8b5cf6" radius={[6, 6, 0, 0]} name="Top 10% Talent (₹k)" />
                 </BarChart>
               ) : (
                 <LineChart data={parsingData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>

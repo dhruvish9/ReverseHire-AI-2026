@@ -226,63 +226,42 @@ export default function ResumeAnalyzerPage() {
                 </h3>
               </div>
               
-              <div className="overflow-x-auto flex-1">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-dark-border text-gray-400 text-sm uppercase tracking-wider">
-                      <th className="py-4 px-4 font-semibold w-24">Priority</th>
-                      <th className="py-4 px-4 font-semibold w-1/3">Suggestion</th>
-                      <th className="py-4 px-4 font-semibold">Action & Impact</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-dark-border/50">
-                    {(results?.suggestions || existingAnalysis?.suggestions || [
-                      'Upload a resume to get AI-powered suggestions',
-                    ]).map((item, i) => {
-                      if (typeof item === 'string') {
-                        return (
-                          <tr key={i} className="hover:bg-white/5 transition-colors">
-                            <td colSpan="3" className="py-4 px-4 text-gray-300 text-sm">
-                              <span className="text-amber-500 mt-0.5 shrink-0">•</span> {item}
-                            </td>
-                          </tr>
-                        );
-                      }
-                      
-                      return (
-                        <tr key={i} className="hover:bg-white/5 transition-colors group">
-                          <td className="py-4 px-4 align-top">
-                            <span className={`text-xs font-bold px-2.5 py-1 rounded-md ${
-                              item.priority?.toLowerCase() === 'high' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 
-                              item.priority?.toLowerCase() === 'medium' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 
-                              'bg-sky-500/10 text-sky-400 border border-sky-500/20'
-                            }`}>
-                              {item.priority}
-                            </span>
-                          </td>
-                          <td className="py-4 px-4 align-top">
-                            <div className="text-white font-semibold mb-1 flex items-start gap-1">
-                              <span className="text-amber-500 shrink-0">💡</span> {item.title}
-                            </div>
-                            <p className="text-gray-400 text-xs leading-relaxed line-clamp-3" title={item.reason}>
-                              {item.reason}
-                            </p>
-                          </td>
-                          <td className="py-4 px-4 align-top">
-                            <div className="text-gray-300 text-sm leading-relaxed mb-2">
-                              <span className="font-semibold text-gray-400 uppercase text-[10px] tracking-wider block mb-1">Recommendation</span>
-                              {item.recommendation}
-                            </div>
-                            <div className="text-primary-400/80 text-xs leading-relaxed bg-primary-500/5 p-2 rounded border border-primary-500/10">
-                              <span className="font-semibold text-primary-500 uppercase text-[10px] tracking-wider block mb-1">Expected Impact</span>
-                              {item.impact}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="flex-1 space-y-4 overflow-y-auto pr-2 custom-scrollbar">
+                {(results?.suggestions || existingAnalysis?.suggestions || [
+                  'Upload a resume to get AI-powered suggestions',
+                ]).map((item, i) => {
+                  if (typeof item === 'string') {
+                    return (
+                      <div key={i} className="p-4 rounded-xl border border-dark-border bg-dark-bg/50 hover:bg-dark-bg transition-colors flex gap-3">
+                        <span className="text-amber-500 shrink-0 mt-0.5">💡</span>
+                        <p className="text-gray-300 text-sm leading-relaxed">{item}</p>
+                      </div>
+                    );
+                  }
+                  
+                  return (
+                    <div key={i} className="p-4 rounded-xl border border-dark-border bg-dark-bg/50 hover:bg-dark-bg transition-colors flex flex-col gap-3">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex gap-3">
+                          <span className="text-amber-500 shrink-0 mt-0.5">💡</span>
+                          <div>
+                            <h4 className="text-white font-semibold text-sm mb-1">{item.title || item.suggestion || 'Suggestion'}</h4>
+                            <p className="text-gray-400 text-sm leading-relaxed">{item.reason || item.description || item.recommendation || item.action}</p>
+                          </div>
+                        </div>
+                        {item.priority && (
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap ${
+                            item.priority?.toLowerCase() === 'high' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 
+                            item.priority?.toLowerCase() === 'medium' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 
+                            'bg-sky-500/10 text-sky-400 border border-sky-500/20'
+                          }`}>
+                            {item.priority}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </motion.div>

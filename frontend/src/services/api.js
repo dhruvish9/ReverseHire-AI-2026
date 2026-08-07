@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// Target Express API Gateway (port 5000) or directly Django (port 8000/api/v1)
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+// Target Express API Gateway (port 5001) or directly Django (port 8000/api/v1)
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api/v1';
 const DJANGO_DIRECT_URL = 'http://localhost:8000/api/v1';
 
 const api = axios.create({
@@ -48,6 +48,7 @@ export const authService = {
   oauthLogin: (providerData) => api.post('/auth/oauth/', providerData),
   getMe: () => api.get('/auth/me/'),
   logout: () => api.post('/auth/logout/'),
+  changePassword: (data) => api.post('/auth/change-password/', data),
   saveOnboardingStep: (data) => api.post('/candidates/onboarding/', data, { timeout: 60000 }),
 };
 
@@ -65,8 +66,13 @@ export const analyticsService = {
 export const profileService = {
   getCandidates: () => api.get('/candidates/'),
   getCandidateById: (id) => api.get(`/candidates/${id}/`),
-  getAiSummary: (id) => api.get(`/candidates/${id}/ai-summary/`),
+  getAiSummary: (id) => api.get(`/candidates/${id}/ai-summary/`, { timeout: 60000 }),
   getRecruiters: () => api.get('/recruiters/'),
+  getShortlists: () => api.get('/shortlists/'),
+  addShortlist: (data) => api.post('/shortlists/', data),
+  removeShortlist: (id) => api.delete(`/shortlists/${id}/`),
+  getNotifications: () => api.get('/recruiter/notifications/'),
+  getLandingStats: () => api.get('/analytics/landing-stats/'),
 };
 
 export const candidateService = {
@@ -85,6 +91,7 @@ export const candidateService = {
   getCareerIntelligence: () => api.get('/candidates/career-intelligence/'),
   getInterviewPrep: (data) => api.post('/candidates/interview-prep/', data, { timeout: 120000 }),
   refreshAiRecommendations: () => api.post('/candidates/refresh-recommendations/'),
+  getCandidateNotifications: () => api.get('/candidate/notifications/'),
 };
 
 export const copilotService = {

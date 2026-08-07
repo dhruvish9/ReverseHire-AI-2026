@@ -109,7 +109,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='candidateprofile',
             name='salary_expectation',
-            field=models.CharField(blank=True, default='$140k - $185k', max_length=100),
+            field=models.CharField(blank=True, default='₹140k - ₹185k', max_length=100),
         ),
         migrations.AlterField(
             model_name='candidateprofile',

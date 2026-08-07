@@ -5,8 +5,10 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 // Components
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import AuthModal from './components/AuthModal';
+import AuthPage from './pages/AuthPage';
 import Modal from './components/Modal';
+import CookieConsent from './components/CookieConsent';
+import ScrollToTop from './components/ScrollToTop';
 
 // Sections
 import AnnouncementBar from './sections/AnnouncementBar';
@@ -15,10 +17,10 @@ import PlatformStats from './sections/PlatformStats';
 import WhyReverseHire from './sections/WhyReverseHire';
 import HowItWorks from './sections/HowItWorks';
 import AIFeatureShowcase from './sections/AIFeatureShowcase';
-import InteractiveDemo from './sections/InteractiveDemo';
+
 import BenefitsSection from './sections/BenefitsSection';
 import AnalyticsPreview from './sections/AnalyticsPreview';
-import PricingSection from './sections/PricingSection';
+
 import FAQSection from './sections/FAQSection';
 import FinalCTA from './sections/FinalCTA';
 
@@ -41,10 +43,10 @@ import JobEditorPage from './pages/JobEditorPage';
 import Messages from './pages/Messages';
 import InvitationsPage from './pages/InvitationsPage';
 import JobOffersCandidatePage from './pages/JobOffersCandidatePage';
+import GitHubCallback from './pages/GitHubCallback';
+import RecruiterPremiumPage from './pages/RecruiterPremiumPage';
 
 function LandingPage() {
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState('login');
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   
   const { user } = useAuth();
@@ -61,10 +63,6 @@ function LandingPage() {
     }
   }, [user, navigate]);
 
-  const handleOpenAuth = (mode = 'login') => {
-    setAuthMode(mode);
-    setAuthModalOpen(true);
-  };
 
   const handleOpenDemo = () => {
     const demoSection = document.getElementById('demo');
@@ -77,23 +75,23 @@ function LandingPage() {
 
   return (
     <div className="min-h-screen bg-dark-bg text-gray-100 flex flex-col font-sans selection:bg-primary-500 selection:text-white">
-      <AnnouncementBar onOpenAuth={handleOpenAuth} />
-      <Navbar onOpenAuth={handleOpenAuth} onOpenDemo={handleOpenDemo} />
+      <AnnouncementBar />
+      <Navbar onOpenDemo={handleOpenDemo} />
       <main className="flex-grow overflow-x-hidden">
-        <HeroSection onOpenAuth={handleOpenAuth} onOpenDemo={handleOpenDemo} />
+        <HeroSection onOpenDemo={handleOpenDemo} />
         <PlatformStats />
-        <WhyReverseHire onOpenAuth={handleOpenAuth} />
-        <HowItWorks onOpenAuth={handleOpenAuth} />
+        <WhyReverseHire />
+        <HowItWorks />
         <AIFeatureShowcase onOpenDemo={handleOpenDemo} />
-        <InteractiveDemo isOpen={demoModalOpen} onClose={() => setDemoModalOpen(false)} />
-        <BenefitsSection onOpenAuth={handleOpenAuth} />
+
+        <BenefitsSection />
         <AnalyticsPreview />
-        <PricingSection onOpenAuth={handleOpenAuth} />
+
         <FAQSection />
-        <FinalCTA onOpenAuth={handleOpenAuth} />
+        <FinalCTA />
       </main>
       <Footer />
-      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} initialMode={authMode} />
+
       <Modal isOpen={demoModalOpen} onClose={() => setDemoModalOpen(false)} title="ReverseHire AI Platform Walkthrough" maxWidth="max-w-4xl">
         <div className="space-y-4">
           <div className="aspect-video w-full rounded-2xl bg-dark-bg border border-dark-border overflow-hidden relative flex items-center justify-center shadow-2xl">
@@ -139,8 +137,13 @@ function ProtectedRecruiterRoute({ children }) {
 export default function App() {
   return (
     <Router>
+      <CookieConsent />
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<AuthPage mode="login" />} />
+        <Route path="/signup" element={<AuthPage mode="signup" />} />
+        <Route path="/oauth/github/callback" element={<GitHubCallback />} />
         <Route path="/onboarding" element={
           <ProtectedOnboardingRoute>
             <CandidateOnboarding />
@@ -231,6 +234,11 @@ export default function App() {
         <Route path="/recruiter/settings" element={
           <ProtectedRecruiterRoute>
             <SettingsPage />
+          </ProtectedRecruiterRoute>
+        } />
+        <Route path="/recruiter/premium" element={
+          <ProtectedRecruiterRoute>
+            <RecruiterPremiumPage />
           </ProtectedRecruiterRoute>
         } />
         <Route path="/recruiter/company" element={

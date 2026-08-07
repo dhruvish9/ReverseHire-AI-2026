@@ -1,0 +1,41 @@
+services:
+  # Database
+  - type: psql
+    name: reversehire-db
+    plan: free
+
+  # Backend
+  - type: web
+    name: reversehire-backend
+    env: docker
+    plan: free
+    dockerContext: ./django-backend
+    dockerfilePath: ./django-backend/Dockerfile
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: reversehire-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "reversehire-backend.onrender.com,*.onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://reversehire-frontend.onrender.com"
+
+  # Frontend
+  - type: web
+    name: reversehire-frontend
+    env: static
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: "https://reversehire-backend.onrender.com/api/v1"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

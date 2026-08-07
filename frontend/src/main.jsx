@@ -45,20 +45,24 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+import { GoogleOAuthProvider } from '@react-oauth/google';
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
-      <Provider store={store}>
-        <AuthProvider>
-          <ShortlistProvider>
-            <InterviewProvider>
-              <JobOfferProvider>
-                <App />
-              </JobOfferProvider>
-            </InterviewProvider>
-          </ShortlistProvider>
-        </AuthProvider>
-      </Provider>
+      <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || 'your-google-client-id'}>
+        <Provider store={store}>
+          <AuthProvider>
+            <ShortlistProvider>
+              <InterviewProvider>
+                <JobOfferProvider>
+                  <App />
+                </JobOfferProvider>
+              </InterviewProvider>
+            </ShortlistProvider>
+          </AuthProvider>
+        </Provider>
+      </GoogleOAuthProvider>
     </ErrorBoundary>
   </StrictMode>,
 )

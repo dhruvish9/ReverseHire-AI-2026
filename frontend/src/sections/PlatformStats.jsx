@@ -1,15 +1,41 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Users, Building2, Briefcase, FileSearch, Send, Award, TrendingUp } from 'lucide-react';
+import { Users, Building2, Briefcase, FileSearch, Send, Award, TrendingUp, Loader } from 'lucide-react';
+import { profileService } from '../services/api';
 
 const PlatformStats = () => {
+  const [data, setData] = useState({
+    active_candidates: 0,
+    recruiters: 0,
+    companies: 0,
+    resumes_analysed: 0,
+    interviews: 0,
+    invitations: 0,
+    successful_matches: 0
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await profileService.getLandingStats();
+        setData(res.data);
+      } catch (err) {
+        console.error("Failed to fetch landing stats", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
   const stats = [
-    { label: "Active AI Candidates", value: "100+", icon: Users, color: "text-primary-400", bg: "bg-primary-500/10", border: "border-primary-500/30" },
-    { label: "Verified Recruiters", value: "50+", icon: Briefcase, color: "text-accent-purple", bg: "bg-accent-purple/10", border: "border-accent-purple/30" },
-    { label: "Partner Companies", value: "20+", icon: Building2, color: "text-accent-cyan", bg: "bg-accent-cyan/10", border: "border-accent-cyan/30" },
-    { label: "AI Resume Analyses", value: "200+", icon: FileSearch, color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30" },
-    { label: "Interview Invitations", value: "80+", icon: Send, color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30" },
-    { label: "Successful Matches", value: "100+", icon: Award, color: "text-accent-pink", bg: "bg-accent-pink/10", border: "border-accent-pink/30" },
+    { label: "Active AI Candidates", value: data.active_candidates, icon: Users, color: "text-primary-400", bg: "bg-primary-500/10", border: "border-primary-500/30" },
+    { label: "Verified Recruiters", value: data.recruiters, icon: Briefcase, color: "text-accent-purple", bg: "bg-accent-purple/10", border: "border-accent-purple/30" },
+    { label: "Partner Companies", value: data.companies, icon: Building2, color: "text-accent-cyan", bg: "bg-accent-cyan/10", border: "border-accent-cyan/30" },
+    { label: "AI Resume Analyses", value: data.resumes_analysed, icon: FileSearch, color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30" },
+    { label: "Interview Invitations", value: data.interviews + data.invitations, icon: Send, color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30" },
+    { label: "Successful Matches", value: data.successful_matches, icon: Award, color: "text-accent-pink", bg: "bg-accent-pink/10", border: "border-accent-pink/30" },
   ];
 
   return (
@@ -49,9 +75,13 @@ const PlatformStats = () => {
                   <Icon className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-2xl sm:text-3xl font-black text-white tracking-tight block">
-                    {stat.value}
-                  </span>
+                  {loading ? (
+                    <div className="h-8 w-16 bg-white/10 animate-pulse rounded mx-auto mb-1" />
+                  ) : (
+                    <span className="text-2xl sm:text-3xl font-black text-white tracking-tight block">
+                      {stat.value}
+                    </span>
+                  )}
                   <span className="text-xs font-medium text-gray-400 mt-1 block">
                     {stat.label}
                   </span>

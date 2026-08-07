@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Modal from './Modal';
 import api from '../services/api';
+import { jsPDF } from 'jspdf';
 
 export default function ResumeAnalyzerModal({ candidateId, candidateName, onClose }) {
   const [loading, setLoading] = useState(true);
@@ -21,6 +22,35 @@ export default function ResumeAnalyzerModal({ candidateId, candidateName, onClos
       console.error('Failed to fetch resume analysis', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDownload = () => {
+    if (analysis.resume_url) {
+      const url = analysis.resume_url.startsWith('http') 
+        ? analysis.resume_url 
+        : `http://localhost:8000${analysis.resume_url}`;
+      window.open(url, '_blank');
+    } else {
+      const doc = new jsPDF();
+      doc.setFontSize(22);
+      doc.text(`Resume: ${candidateName}`, 20, 20);
+      
+      doc.setFontSize(12);
+      const text = analysis.raw_text || 'No resume content available.';
+      const lines = doc.splitTextToSize(text, 170);
+      
+      let y = 35;
+      lines.forEach(line => {
+        if (y > 280) {
+          doc.addPage();
+          y = 20;
+        }
+        doc.text(line, 20, y);
+        y += 7;
+      });
+      
+      doc.save(`${candidateName.replace(/\s+/g, '_')}_Resume.pdf`);
     }
   };
 
@@ -53,16 +83,13 @@ export default function ResumeAnalyzerModal({ candidateId, candidateName, onClos
                 </div>
                 <span className="text-xs text-gray-400 uppercase tracking-wider">Formatting</span>
               </div>
-              <a 
-                href={analysis.resume_url}
-                download
-                target="_blank"
-                rel="noreferrer"
+              <button 
+                onClick={handleDownload}
                 className="ml-4 btn-secondary py-2 px-4 flex items-center"
               >
                 <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
                 Download PDF
-              </a>
+              </button>
             </div>
           </div>
 

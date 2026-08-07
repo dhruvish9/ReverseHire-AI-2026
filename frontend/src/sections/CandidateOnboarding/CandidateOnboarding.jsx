@@ -246,7 +246,7 @@ export default function CandidateOnboarding() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <input type="text" placeholder="Desired Job Role" className="w-full px-4 py-3 rounded-xl bg-dark-bg border border-dark-border text-white" 
                 value={profile_data.desired_job_role || ''} onChange={(e) => dispatch(updateProfileData({desired_job_role: e.target.value}))} />
-              <input type="text" placeholder="Expected Salary (e.g. $150k)" className="w-full px-4 py-3 rounded-xl bg-dark-bg border border-dark-border text-white" 
+              <input type="text" placeholder="Expected Salary (e.g. ₹150k)" className="w-full px-4 py-3 rounded-xl bg-dark-bg border border-dark-border text-white" 
                 value={profile_data.salary_expectation || ''} onChange={(e) => dispatch(updateProfileData({salary_expectation: e.target.value}))} />
               <select className="w-full px-4 py-3 rounded-xl bg-dark-bg border border-dark-border text-white"
                 value={profile_data.work_model || ''} onChange={(e) => dispatch(updateProfileData({work_model: e.target.value}))}>

@@ -4,21 +4,21 @@
 
 @layer base {
   :root {
-    --color-bg: #080b12;
-    --color-card: #0f1422;
-    --color-border: #1e273f;
+    --color-bg: 8 11 18;
+    --color-card: 15 20 34;
+    --color-border: 30 39 63;
     --grid-color: rgba(255, 255, 255, 0.02);
   }
 
   :root.light {
-    --color-bg: #f9fafb;
-    --color-card: #ffffff;
-    --color-border: #e5e7eb;
+    --color-bg: 249 250 251;
+    --color-card: 255 255 255;
+    --color-border: 229 231 235;
     --grid-color: rgba(0, 0, 0, 0.05);
   }
 
   body {
-    background-color: var(--color-bg);
+    background-color: rgb(var(--color-bg));
     color: #f3f4f6; /* text-gray-100 */
     @apply font-sans antialiased selection:bg-primary-500 selection:text-white transition-colors duration-300;
     background-image: linear-gradient(to right, var(--grid-color) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
@@ -32,10 +32,6 @@
   .light .text-gray-400, .light .text-gray-500 {
     color: #4b5563 !important;
   }
-  
-  .light .bg-dark-bg { background-color: var(--color-bg) !important; }
-  .light .bg-dark-card { background-color: var(--color-card) !important; }
-  .light .border-dark-border, .light .border-gray-600 { border-color: var(--color-border) !important; }
   
   .light .glass-panel, .light .glass-card {
     background-color: rgba(255, 255, 255, 0.85) !important;

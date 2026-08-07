@@ -190,11 +190,14 @@ export default function CandidateProfileModal({ candidate, onClose }) {
                 <div>
                   <span className="text-sm text-gray-400 block mb-2">Top Languages</span>
                   <div className="flex flex-wrap gap-1.5">
-                    {(candidate.github_languages || []).map(lang => (
-                      <span key={lang} className="px-2 py-0.5 bg-dark-bg border border-dark-border text-gray-300 text-xs rounded">
-                        {lang}
-                      </span>
-                    ))}
+                    {(candidate.github_languages || []).map((lang, idx) => {
+                      const langName = typeof lang === 'string' ? lang : lang.name;
+                      return (
+                        <span key={langName || idx} className="px-2 py-0.5 bg-dark-bg border border-dark-border text-gray-300 text-xs rounded">
+                          {langName}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
                 <button 

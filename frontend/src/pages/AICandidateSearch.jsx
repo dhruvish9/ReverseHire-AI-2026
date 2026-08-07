@@ -208,7 +208,7 @@ export default function AICandidateSearch() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1">Expected Salary</label>
-                <input type="text" name="salary_expectation" value={filters.salary_expectation} onChange={handleFilterChange} className="input-field py-2" placeholder="e.g. $120k" />
+                <input type="text" name="salary_expectation" value={filters.salary_expectation} onChange={handleFilterChange} className="input-field py-2" placeholder="e.g. ₹120k" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1">Open To Work</label>
@@ -431,6 +431,10 @@ export default function AICandidateSearch() {
           candidateA={selectedForComparison[0]}
           candidateB={selectedForComparison[1]}
           onClose={() => setShowComparisonModal(false)}
+          onViewProfile={(c) => {
+            setSelectedCandidate(c);
+            setShowComparisonModal(false);
+          }}
         />
       )}
 

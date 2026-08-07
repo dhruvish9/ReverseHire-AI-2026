@@ -1,8 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { UserCheck, ShieldCheck, DollarSign, Send, Building, Cpu, Zap, Award, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-const BenefitsSection = ({ onOpenAuth }) => {
+const BenefitsSection = () => {
+  const navigate = useNavigate();
   const candidateBenefits = [
     { title: "Zero Cover Letters", desc: "Never write another generic cover letter or fill out a Workday form ever again.", icon: UserCheck },
     { title: "Upfront Compensation", desc: "Every interview invite includes guaranteed salary minimums before you respond.", icon: DollarSign },
@@ -70,7 +72,7 @@ const BenefitsSection = ({ onOpenAuth }) => {
             </div>
 
             <button
-              onClick={() => onOpenAuth('signup')}
+              onClick={() => navigate('/signup')}
               className="w-full py-4 rounded-2xl bg-primary-500/10 hover:bg-primary-500/20 border border-primary-500/40 text-primary-300 hover:text-white font-bold text-sm transition-all shadow-md"
             >
               Create Free Candidate Profile →
@@ -109,7 +111,7 @@ const BenefitsSection = ({ onOpenAuth }) => {
             </div>
 
             <button
-              onClick={() => onOpenAuth('signup')}
+              onClick={() => navigate('/signup')}
               className="w-full py-4 rounded-2xl bg-accent-purple/10 hover:bg-accent-purple/20 border border-accent-purple/40 text-accent-purple hover:text-white font-bold text-sm transition-all shadow-md"
             >
               Request Enterprise Recruiter Access →

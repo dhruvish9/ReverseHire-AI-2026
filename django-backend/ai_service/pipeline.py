@@ -121,17 +121,10 @@ def run_full_pipeline(resume_text, candidate_profile):
     }
     
     # Real ATS calculation
-    # 40% Keyword Match, 40% Skills, 10% GitHub, 10% Experience
-    # We add a 45 point baseline so a submitted resume is at least somewhat passing
-    km_score = min(30, (keyword_match / 100.0) * 30)
-    skills_score = min(30, (len(all_skills) / 10.0) * 30)
-    github_score = 10 if ats_features['has_github'] else 0
-    exp_score = min(10, (exp_years / 5.0) * 10)
-    
-    ats = 50 + km_score + skills_score + github_score + exp_score
+    ats = predict_ats_score(ats_features)
     
     # Baseline for a parsed resume
-    ats = max(65.0, min(99.0, ats))
+    ats = max(0.0, min(100.0, ats))
     
     pr_features = {
         'role': cat,

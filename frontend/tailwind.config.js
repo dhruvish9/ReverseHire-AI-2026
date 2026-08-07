@@ -9,9 +9,9 @@ export default {
     extend: {
       colors: {
         dark: {
-          bg: '#080b12',
-          card: '#0f1422',
-          border: '#1e273f',
+          bg: 'rgb(var(--color-bg) / <alpha-value>)',
+          card: 'rgb(var(--color-card) / <alpha-value>)',
+          border: 'rgb(var(--color-border) / <alpha-value>)',
         },
         primary: {
           50: '#f0f5ff',

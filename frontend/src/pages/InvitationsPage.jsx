@@ -31,7 +31,7 @@ export default function InvitationsPage() {
   useEffect(() => {
     fetchInvitations();
 
-    const socket = io(import.meta.env.VITE_EXPRESS_URL || 'http://localhost:5000');
+    const socket = io(import.meta.env.VITE_EXPRESS_URL || 'http://localhost:5001');
     socket.on('new-invitation', () => {
       fetchInvitations();
     });

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Sparkles, Menu, X, LogIn, UserPlus, LogOut, User } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Sparkles, Menu, X, LogIn, UserPlus, LogOut, User, Sun, Moon, Monitor } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const Navbar = ({ onOpenAuth, onOpenDemo }) => {
-  // Removed theme and toggleTheme from useAuth
-  const { user, profile, logout } = useAuth();
+const Navbar = ({ onOpenDemo }) => {
+  const navigate = useNavigate();
+  const { user, profile, logout, theme, toggleTheme } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdown, setUserDropdown] = useState(false);
@@ -22,8 +22,6 @@ const Navbar = ({ onOpenAuth, onOpenDemo }) => {
     { name: 'Home', href: '#home' },
     { name: 'Features', href: '#features' },
     { name: 'How It Works', href: '#how-it-works' },
-    { name: 'AI Demo', href: '#demo' },
-    { name: 'Pricing', href: '#pricing' },
     { name: 'FAQ', href: '#faq' },
   ];
 
@@ -65,6 +63,14 @@ const Navbar = ({ onOpenAuth, onOpenDemo }) => {
 
           {/* Right Actions */}
           <div className="hidden md:flex items-center gap-3">
+            {/* Theme Toggle */}
+            <button
+              onClick={() => toggleTheme(theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark')}
+              className="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-white/5"
+              title={`Current theme: ${theme}. Click to toggle.`}
+            >
+              {theme === 'light' ? <Sun className="w-5 h-5" /> : theme === 'dark' ? <Moon className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
+            </button>
             {/* Auth State / Actions */}
             {user ? (
               <div className="relative">
@@ -94,10 +100,10 @@ const Navbar = ({ onOpenAuth, onOpenDemo }) => {
                         Complete Profile
                       </Link>
                     ) : (
-                      <a href="#demo" onClick={() => setUserDropdown(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white transition-colors">
+                      <Link to="/profile" onClick={() => setUserDropdown(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white transition-colors">
                         <User className="w-4 h-4 text-primary-500 dark:text-primary-400" />
                         View AI Profile
-                      </a>
+                      </Link>
                     )}
                     <div className="border-t border-gray-100 dark:border-dark-border mt-1 pt-1">
                       <button
@@ -114,14 +120,14 @@ const Navbar = ({ onOpenAuth, onOpenDemo }) => {
             ) : (
               <>
                 <button
-                  onClick={() => onOpenAuth('login')}
+                  onClick={() => navigate('/login')}
                   className="px-4 py-2 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-all flex items-center gap-1.5"
                 >
                   <LogIn className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                   Sign In
                 </button>
                 <button
-                  onClick={() => onOpenAuth('signup')}
+                  onClick={() => navigate('/signup')}
                   className="btn-primary text-sm !px-4 !py-2 shadow-md hover:shadow-primary-500/30 flex items-center gap-1.5"
                 >
                   <UserPlus className="w-4 h-4" />
@@ -173,13 +179,13 @@ const Navbar = ({ onOpenAuth, onOpenDemo }) => {
                 ) : (
                   <>
                     <button
-                      onClick={() => { onOpenAuth('login'); setMobileMenuOpen(false); }}
+                      onClick={() => { navigate('/login'); setMobileMenuOpen(false); }}
                       className="w-full py-2.5 text-center text-sm font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-dark-bg rounded-xl border border-gray-200 dark:border-dark-border"
                     >
                       Sign In
                     </button>
                     <button
-                      onClick={() => { onOpenAuth('signup'); setMobileMenuOpen(false); }}
+                      onClick={() => { navigate('/signup'); setMobileMenuOpen(false); }}
                       className="btn-primary w-full text-center text-sm"
                     >
                       Get Started

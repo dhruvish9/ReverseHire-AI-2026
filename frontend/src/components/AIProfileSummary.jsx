@@ -51,11 +51,13 @@ export default function AIProfileSummary({ candidate }) {
 
   const { strengths = [], weaknesses = [], soft_skills = [], suitable_roles = [], risk_factors = [], interview_focus = [], executive_summary = "", recommendation_status = "MAYBE" } = summary;
 
+  const recStatus = recommendation_status || "MAYBE";
+  
   // Final Recommendation Logic
-  let recBadge = { text: recommendation_status.toUpperCase(), color: 'bg-yellow-500/20 text-yellow-500 border-yellow-500/30' };
-  if (recommendation_status.toUpperCase() === 'HIRE') {
+  let recBadge = { text: recStatus.toUpperCase(), color: 'bg-yellow-500/20 text-yellow-500 border-yellow-500/30' };
+  if (recStatus.toUpperCase() === 'HIRE') {
     recBadge = { text: 'HIRE', color: 'bg-green-500/20 text-green-500 border-green-500/30' };
-  } else if (recommendation_status.toUpperCase() === 'REJECT') {
+  } else if (recStatus.toUpperCase() === 'REJECT') {
     recBadge = { text: 'REJECT', color: 'bg-red-500/20 text-red-500 border-red-500/30' };
   }
 
@@ -139,7 +141,7 @@ export default function AIProfileSummary({ candidate }) {
           <div>
             <h4 className="text-sm font-bold text-gray-400 mb-2">Expected Salary</h4>
             <span className="inline-block px-3 py-1 bg-green-500/20 border border-green-500/30 text-green-400 text-sm font-bold rounded-lg">
-              {candidate.salary_expectation || '$120,000 - $140,000'}
+              {candidate.salary_expectation || '₹120,000 - ₹140,000'}
             </span>
           </div>
         </div>

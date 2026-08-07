@@ -25,17 +25,15 @@ export const InterviewProvider = ({ children }) => {
       const { default: api } = await import('../services/api');
       
       const payload = {
-        candidate_id: interviewDetails.candidate?.id,
-        candidate_email: interviewDetails.candidate?.user?.email || 'test@example.com', // fallback
-        message: interviewDetails.emailBody || 'You have been invited for an interview.',
-        company_name: 'ReverseHire' // Replace with actual company name from recruiter context if needed
+        candidate: interviewDetails.candidate?.id,
+        message: interviewDetails.emailBody || 'You have been invited for an interview.'
       };
 
-      const res = await api.post('http://localhost:5000/api/express/invite-candidate', payload);
+      const res = await api.post('/invitations/', payload);
       
-      if (res.data.success) {
-        setInterviews(prev => [...prev, res.data.invitation]);
-        return res.data.invitation;
+      if (res.data) {
+        setInterviews(prev => [...prev, res.data]);
+        return res.data;
       }
     } catch (err) {
       console.error('Failed to send interview invitation:', err);

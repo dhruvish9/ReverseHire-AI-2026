@@ -397,7 +397,7 @@ export default function JobEditorPage() {
                     name="salary_range"
                     value={formData.salary_range}
                     onChange={handleChange}
-                    placeholder="e.g. $120k - $150k"
+                    placeholder="e.g. ₹120k - ₹150k"
                     className="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-primary-500 transition-colors"
                   />
                 </div>

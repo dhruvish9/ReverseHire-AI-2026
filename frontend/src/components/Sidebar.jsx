@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   LayoutDashboard, User, FileText, BrainCircuit, 
-  MessageSquare, Settings, Menu, X, ChevronLeft, Target 
+  MessageSquare, Settings, Menu, X, ChevronLeft, Target, LogOut
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Sidebar({ isOpen, setIsOpen }) {
-  const { user, profile } = useAuth();
+  const { user, profile, logout } = useAuth();
+  const navigate = useNavigate();
   const [isHovered, setIsHovered] = useState(false);
   const isDesktopCollapsed = !isOpen && !isHovered;
 
@@ -114,6 +115,17 @@ export default function Sidebar({ isOpen, setIsOpen }) {
               </div>
             )}
           </div>
+          
+          <button 
+            onClick={async () => { await logout(); navigate('/'); }}
+            className={`w-full mt-2 flex items-center gap-4 px-4 py-3 rounded-xl transition-all group text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 ${!(isOpen || isHovered) ? 'justify-center' : ''}`}
+            title={isDesktopCollapsed ? "Log Out" : ""}
+          >
+            <LogOut className="w-6 h-6 shrink-0" />
+            {(isOpen || isHovered) && (
+              <span className="font-medium whitespace-nowrap">Log Out</span>
+            )}
+          </button>
         </div>
 
         {/* Desktop Toggle */}

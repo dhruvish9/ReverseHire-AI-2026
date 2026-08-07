@@ -67,7 +67,7 @@ export default function SendJobOfferModal({ candidate, onClose }) {
               {benefits.health && <li><strong>Health Insurance:</strong> Comprehensive medical, dental, and vision coverage.</li>}
               {benefits.bonus && <li><strong>Annual Bonus:</strong> Eligible for up to 15% annual performance bonus.</li>}
               {benefits.stock && <li><strong>Stock Options:</strong> 5,000 RSUs vesting over 4 years.</li>}
-              {benefits.relocation && <li><strong>Relocation:</strong> $5,000 relocation stipend provided.</li>}
+              {benefits.relocation && <li><strong>Relocation:</strong> ₹5,000 relocation stipend provided.</li>}
             </ul>
             <h3 className="font-bold text-lg mt-6 border-b border-gray-200 pb-2">Company Policies</h3>
             <p>
@@ -101,7 +101,7 @@ export default function SendJobOfferModal({ candidate, onClose }) {
             <label className="block text-sm font-medium text-gray-300 mb-2">Annual Salary / CTC</label>
             <input 
               type="text" 
-              placeholder="e.g. $120,000 or ₹15,00,000"
+              placeholder="e.g. ₹120,000 or ₹15,00,000"
               value={salary} 
               onChange={e => setSalary(e.target.value)}
               className="w-full bg-dark-bg border border-dark-border rounded-lg p-2.5 text-sm text-white focus:border-primary-500 outline-none"

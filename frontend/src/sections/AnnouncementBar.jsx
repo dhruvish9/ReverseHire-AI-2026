@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, ArrowRight, Zap, Trophy, ShieldAlert } from 'lucide-react';
 
-const AnnouncementBar = ({ onOpenAuth }) => {
+import { useNavigate } from 'react-router-dom';
+
+const AnnouncementBar = () => {
+  const navigate = useNavigate();
   const announcements = [
     { text: "🔥 ReverseHire AI 2.0 Beta is live! Top engineers are getting discovered 10x faster.", badge: "BETA RELEASE", color: "from-primary-500 to-accent-cyan" },
     { text: "⚡ New Feature: Real-time Scikit-Learn ATS Resume Scoring & NLP Skill Extraction available.", badge: "AI ENGINE 2.4", color: "from-accent-purple to-accent-pink" },
@@ -33,7 +36,7 @@ const AnnouncementBar = ({ onOpenAuth }) => {
 
         <div className="hidden sm:flex items-center gap-4 shrink-0">
           <button
-            onClick={() => onOpenAuth('signup')}
+            onClick={() => navigate('/signup')}
             className="text-primary-400 hover:text-primary-300 font-bold flex items-center gap-1 transition-colors group"
           >
             <span>Become Discoverable</span>

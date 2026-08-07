@@ -1,7 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Modal from './Modal';
+import AddToShortlistModal from './AddToShortlistModal';
+import { useShortlist } from '../context/ShortlistContext';
 
-export default function CandidateComparisonModal({ candidateA, candidateB, onClose }) {
+export default function CandidateComparisonModal({ candidateA, candidateB, onClose, onViewProfile }) {
+  const [shortlistWinner, setShortlistWinner] = useState(null);
+  const { isShortlisted, removeFromShortlist } = useShortlist();
   if (!candidateA || !candidateB) return null;
 
   // Determine winner based on a weighted mock score
@@ -14,6 +18,8 @@ export default function CandidateComparisonModal({ candidateA, candidateB, onClo
   const aiReasoning = isAWinner 
     ? `${candidateA.first_name} is recommended due to a stronger overall match score (${candidateA.match_score}%) and higher placement readiness, making them a better immediate fit for the role.`
     : `${candidateB.first_name} is recommended due to a stronger overall match score (${candidateB.match_score}%) and higher placement readiness, making them a better immediate fit for the role.`;
+    
+  const isWinnerShortlisted = isShortlisted(winner.id);
 
   return (
     <Modal isOpen={!!candidateA && !!candidateB} onClose={onClose} title="Candidate Comparison" maxWidth="max-w-5xl">
@@ -103,8 +109,8 @@ export default function CandidateComparisonModal({ candidateA, candidateB, onClo
               </tr>
               <tr>
                 <td className="p-4 text-gray-400 font-medium">Salary Expectation</td>
-                <td className="p-4 text-gray-300">{candidateA.salary_expectation || '$120k'}</td>
-                <td className="p-4 text-gray-300">{candidateB.salary_expectation || '$120k'}</td>
+                <td className="p-4 text-gray-300">{candidateA.salary_expectation || '₹120k'}</td>
+                <td className="p-4 text-gray-300">{candidateB.salary_expectation || '₹120k'}</td>
               </tr>
               <tr>
                 <td className="p-4 text-gray-400 font-medium">Location</td>
@@ -128,16 +134,29 @@ export default function CandidateComparisonModal({ candidateA, candidateB, onClo
             {aiReasoning}
           </p>
           <div className="mt-4 flex gap-3 relative z-10">
-            <button className="btn-primary py-2 px-6">
-              Shortlist {winner.first_name}
+            <button 
+              onClick={() => isWinnerShortlisted ? removeFromShortlist(winner.id) : setShortlistWinner(winner)}
+              className={isWinnerShortlisted ? "py-2 px-6 bg-dark-hover text-white border border-dark-border rounded-lg font-bold text-sm" : "btn-primary py-2 px-6"}
+            >
+              {isWinnerShortlisted ? 'Saved to Shortlist' : `Shortlist ${winner.first_name}`}
             </button>
-            <button className="btn-secondary py-2 px-6">
+            <button 
+              onClick={() => onViewProfile && onViewProfile(winner)}
+              className="btn-secondary py-2 px-6"
+            >
               View {winner.first_name}'s Full Profile
             </button>
           </div>
         </div>
 
       </div>
+
+      {shortlistWinner && (
+        <AddToShortlistModal
+          candidates={[shortlistWinner]}
+          onClose={() => setShortlistWinner(null)}
+        />
+      )}
     </Modal>
   );
 }

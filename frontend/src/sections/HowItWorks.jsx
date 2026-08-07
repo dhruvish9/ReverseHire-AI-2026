@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, Building, UserCheck, FileText, Cpu, Award, Sparkles, Send, CheckCircle, Search, BarChart2, GitCompare, Briefcase } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { FaGithub } from 'react-icons/fa';
 
-const HowItWorks = ({ onOpenAuth }) => {
+const HowItWorks = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('candidate'); // 'candidate' or 'recruiter'
 
   const candidateSteps = [
@@ -143,7 +145,7 @@ const HowItWorks = ({ onOpenAuth }) => {
         {/* CTA below timeline */}
         <div className="mt-16 text-center">
           <button
-            onClick={() => onOpenAuth(activeTab === 'candidate' ? 'signup' : 'signup')}
+            onClick={() => navigate('/signup')}
             className="btn-primary py-4 px-8 text-base font-bold shadow-xl shadow-primary-500/25"
           >
             <span>Start Your {activeTab === 'candidate' ? 'Discoverable Profile' : 'AI Candidate Search'}</span>

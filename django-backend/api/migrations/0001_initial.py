@@ -52,7 +52,7 @@ class Migration(migrations.Migration):
                 ('title', models.CharField(default='AI Software Engineer', max_length=200)),
                 ('bio', models.TextField(default='Passionate AI and scalable distributed systems architect.')),
                 ('location', models.CharField(default='San Francisco, CA (Remote)', max_length=100)),
-                ('salary_expectation', models.CharField(default='$140k - $185k', max_length=100)),
+                ('salary_expectation', models.CharField(default='₹140k - ₹185k', max_length=100)),
                 ('ats_score', models.IntegerField(default=88)),
                 ('career_intelligence_score', models.IntegerField(default=94)),
                 ('skills', models.JSONField(default=list)),

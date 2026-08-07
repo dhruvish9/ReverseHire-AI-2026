@@ -52,7 +52,7 @@ class CandidateProfile(models.Model):
     experience_level = models.CharField(max_length=50, blank=True)
     employment_type = models.CharField(max_length=50, blank=True)
     work_model = models.CharField(max_length=50, blank=True)
-    salary_expectation = models.CharField(max_length=100, default='$140k - $185k', blank=True)
+    salary_expectation = models.CharField(max_length=100, default='₹140k - ₹185k', blank=True)
     notice_period = models.CharField(max_length=50, blank=True)
     open_to_work = models.BooleanField(default=True)
     
@@ -166,12 +166,14 @@ class InterviewInvitation(models.Model):
     )
     recruiter = models.ForeignKey(RecruiterProfile, on_delete=models.CASCADE, related_name='invitations')
     candidate = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name='invitations')
+    job_posting = models.ForeignKey('JobPosting', on_delete=models.SET_NULL, null=True, blank=True, related_name='interview_invitations')
     message = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='sent')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Invite: {self.recruiter.company_name} -> {self.candidate.user.email}"
+        company_name = self.recruiter.company.name if self.recruiter.company else "Unknown Company"
+        return f"Invite: {company_name} -> {self.candidate.user.email}"
 
 class CandidateEducation(models.Model):
     candidate = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name='educations')
@@ -285,3 +287,20 @@ class JobOffer(models.Model):
 
     def __str__(self):
         return f"Offer: {self.candidate.user.email} for {self.job_posting.title if self.job_posting else 'General Role'} ({self.status})"
+
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+@receiver(post_save, sender=CandidateShortlist)
+def update_job_applications_count_on_shortlist(sender, instance, created, **kwargs):
+    if created and instance.job_posting:
+        instance.job_posting.applications_count = CandidateShortlist.objects.filter(job_posting=instance.job_posting).count()
+        instance.job_posting.save(update_fields=['applications_count'])
+
+@receiver(post_save, sender=InterviewInvitation)
+def update_job_applications_count_on_invite(sender, instance, created, **kwargs):
+    if created and instance.job_posting:
+        # Just ensure the count is up to date based on shortlists (or we could +1 here if it's independent)
+        # Assuming shortlist is the primary source of 'applications_count'
+        instance.job_posting.applications_count = CandidateShortlist.objects.filter(job_posting=instance.job_posting).count()
+        instance.job_posting.save(update_fields=['applications_count'])

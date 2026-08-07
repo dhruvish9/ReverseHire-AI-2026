@@ -1,8 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { XCircle, CheckCircle2, Zap, ShieldAlert, ArrowRight, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-const WhyReverseHire = ({ onOpenAuth }) => {
+const WhyReverseHire = () => {
+  const navigate = useNavigate();
   const comparison = [
     {
       feature: "Application Process",
@@ -135,7 +137,7 @@ const WhyReverseHire = ({ onOpenAuth }) => {
 
             <div className="pt-4">
               <button
-                onClick={() => onOpenAuth('signup')}
+                onClick={() => navigate('/signup')}
                 className="btn-primary w-full py-4 font-bold text-base shadow-xl flex items-center justify-center gap-2"
               >
                 <span>Experience Reverse Hiring Now</span>

@@ -1,7 +1,10 @@
 import requests
 import json
-
 import os
+from dotenv import load_dotenv
+
+env_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env')
+load_dotenv(env_path)
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={GEMINI_API_KEY}"
@@ -215,6 +218,12 @@ def parse_search_query(query):
     return '{"skills": [], "location": "", "experience": "", "role": ""}'
 
 def generate_candidate_ai_summary(candidate_data):
+    # Ensure key is loaded
+    env_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env')
+    load_dotenv(env_path)
+    current_key = os.getenv("GEMINI_API_KEY", "")
+    current_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={current_key}"
+    
     prompt = f"""You are an expert technical recruiter AI. Analyze this candidate's profile and generate a JSON summary.
 Candidate Data: {candidate_data}
 
@@ -235,11 +244,13 @@ Return ONLY valid JSON in this exact structure:
         "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"}
     }
     try:
-        response = requests.post(GEMINI_URL, json=payload, timeout=30)
+        response = requests.post(current_url, json=payload, timeout=30)
         if response.status_code == 200:
             return response.json()['candidates'][0]['content']['parts'][0]['text']
+        else:
+            print(f"Gemini API Error in summary generation: {response.text}")
     except Exception as e:
-        pass
+        print(f"Gemini API Exception in summary generation: {e}")
     
     return json.dumps({
         "executive_summary": "Summary could not be generated.",

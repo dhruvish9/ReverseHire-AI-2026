@@ -5,11 +5,9 @@ import { FaGithub, FaTwitter, FaLinkedin } from 'react-icons/fa';
 const Footer = () => {
   const footerLinks = {
     product: [
-      { name: 'AI Resume Analyzer', href: '#demo' },
       { name: 'Career Intelligence Score', href: '#features' },
       { name: 'Recruiter Candidate Ranking', href: '#how-it-works' },
       { name: 'GitHub Analytics Integration', href: '#features' },
-      { name: 'Interactive Pricing', href: '#pricing' },
     ],
     company: [
       { name: 'About ReverseHire', href: '#about' },

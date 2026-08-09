@@ -44,6 +44,10 @@ export default function DashboardLayout({ children }) {
     }
   }, [profile]);
 
+  const profileImageUrl = profile?.profile_picture 
+    ? `http://localhost:8000${profile.profile_picture}` 
+    : profile?.avatar_url;
+
   return (
     <div className="min-h-screen bg-dark-bg text-gray-100 flex font-sans selection:bg-primary-500 selection:text-white">
       {/* Background Mesh */}
@@ -61,7 +65,7 @@ export default function DashboardLayout({ children }) {
             <span className="font-bold text-white">ReverseHire</span>
           </div>
           <button 
-            onClick={() => setIsSidebarOpen(true)}
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className="p-2 bg-dark-bg border border-dark-border rounded-lg text-gray-400 hover:text-white"
           >
             <Menu className="w-5 h-5" />
@@ -196,8 +200,12 @@ export default function DashboardLayout({ children }) {
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                 className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-primary-500/50 hover:border-primary-500 hover:bg-primary-500/5 transition-colors bg-white dark:bg-dark-bg text-gray-900 dark:text-white"
               >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-accent-purple flex items-center justify-center text-white font-bold text-sm shadow-inner">
-                  {user?.first_name ? user.first_name[0] : user?.email?.[0]?.toUpperCase()}
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-accent-purple flex items-center justify-center text-white font-bold text-sm shadow-inner overflow-hidden">
+                  {profileImageUrl ? (
+                    <img src={profileImageUrl} alt="avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    user?.first_name ? user.first_name[0] : user?.email?.[0]?.toUpperCase()
+                  )}
                 </div>
                 <span className="text-sm font-semibold hidden sm:block">
                   {user?.first_name ? `${user.first_name} ${user.last_name || ''}` : user?.email?.split('@')[0]}

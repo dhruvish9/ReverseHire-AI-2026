@@ -78,6 +78,13 @@ export const profileService = {
 export const candidateService = {
   getProfile: () => api.get('/candidates/profile/'),
   updateProfile: (data) => api.put('/candidates/profile/', data),
+  uploadProfilePicture: (file) => {
+    const fd = new FormData();
+    fd.append('profile_picture', file);
+    return api.put('/candidates/profile/', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  },
   uploadResume: (file) => { 
     const fd = new FormData(); 
     fd.append('resume', file); 

@@ -58,6 +58,35 @@ export default function ResumeAnalyzerPage() {
 
   const atsScore = results?.ats_score ?? results?.score ?? existingAnalysis?.ats_score ?? profile?.ats_score ?? 0;
 
+  // Poll for suggestions if they are being generated in the background
+  useEffect(() => {
+    let intervalId;
+    const currentAnalysis = results || existingAnalysis;
+    
+    // If we have an analysis but no suggestions (which means it's still generating in background)
+    if (currentAnalysis && (!currentAnalysis.suggestions || currentAnalysis.suggestions.length === 0)) {
+      intervalId = setInterval(async () => {
+        try {
+          const res = await candidateService.getAnalysis();
+          if (res.data && res.data.suggestions && res.data.suggestions.length > 0) {
+            if (results) {
+              setResults(prev => ({ ...prev, suggestions: res.data.suggestions }));
+            } else {
+              setExistingAnalysis(res.data);
+            }
+            clearInterval(intervalId);
+          }
+        } catch (error) {
+          // Ignore errors during polling
+        }
+      }, 3000);
+    }
+    
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [results, existingAnalysis]);
+
   return (
     <DashboardLayout>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-5xl mx-auto space-y-8">
@@ -227,9 +256,12 @@ export default function ResumeAnalyzerPage() {
               </div>
               
               <div className="flex-1 space-y-4 overflow-y-auto pr-2 custom-scrollbar">
-                {(results?.suggestions || existingAnalysis?.suggestions || [
-                  'Upload a resume to get AI-powered suggestions',
-                ]).map((item, i) => {
+                {(() => {
+                  if (results?.suggestions?.length > 0) return results.suggestions;
+                  if (existingAnalysis?.suggestions?.length > 0) return existingAnalysis.suggestions;
+                  if (loading || (results && (!results.suggestions || results.suggestions.length === 0))) return ['Generating AI suggestions... Please wait a few seconds.'];
+                  return ['Upload a resume to get AI-powered suggestions'];
+                })().map((item, i) => {
                   if (typeof item === 'string') {
                     return (
                       <div key={i} className="p-4 rounded-xl border border-dark-border bg-dark-bg/50 hover:bg-dark-bg transition-colors flex gap-3">
@@ -246,7 +278,11 @@ export default function ResumeAnalyzerPage() {
                           <span className="text-amber-500 shrink-0 mt-0.5">💡</span>
                           <div>
                             <h4 className="text-white font-semibold text-sm mb-1">{item.title || item.suggestion || 'Suggestion'}</h4>
-                            <p className="text-gray-400 text-sm leading-relaxed">{item.reason || item.description || item.recommendation || item.action}</p>
+                            <div className="text-gray-400 text-sm leading-relaxed">
+                              {item.reason && <p className="mb-1">{item.reason}</p>}
+                              {item.recommendation && <p className="text-primary-400">{item.recommendation}</p>}
+                              {!item.reason && !item.recommendation && <p>{item.description || item.action}</p>}
+                            </div>
                           </div>
                         </div>
                         {item.priority && (

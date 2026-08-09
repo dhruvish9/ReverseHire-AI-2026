@@ -47,6 +47,7 @@ urlpatterns = [
     path('jobs/<int:job_id>/recommendations/', job_recommendations_api, name='job-recommendations'),
     path('run-migrations/', run_migrations_api, name='run-migrations'),
     
+    
     # Onboarding & Profile
     path('candidates/profile/', candidate_profile_api, name='candidate_profile'),
     path('candidates/<int:pk>/resume-analysis/', resume_analysis_api, name='resume_analysis'),

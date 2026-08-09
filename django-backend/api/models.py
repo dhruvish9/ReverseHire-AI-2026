@@ -69,6 +69,7 @@ class CandidateProfile(models.Model):
     onboarding_completed = models.BooleanField(default=False)
     current_onboarding_step = models.IntegerField(default=1)
     resume_file = models.FileField(upload_to='resumes/', null=True, blank=True)
+    profile_picture = models.ImageField(upload_to='profile_pictures/', null=True, blank=True)
     
     # AI Scores
     languages_spoken = models.JSONField(default=list, blank=True)

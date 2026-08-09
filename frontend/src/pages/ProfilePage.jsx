@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
 import { candidateService } from '../services/api';
-import { User, Mail, MapPin, Briefcase, Save, X, ChevronDown } from 'lucide-react';
+import { User, Mail, MapPin, Briefcase, Save, X, ChevronDown, Camera } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 
 const AVAILABLE_SKILLS = [
@@ -23,7 +23,10 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [profileImage, setProfileImage] = useState(null);
+  const [profileImagePreview, setProfileImagePreview] = useState(null);
   const dropdownRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -67,10 +70,22 @@ export default function ProfilePage() {
     setFormData({ ...formData, skills: newSkills });
   };
 
+  const handleImageChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setProfileImage(file);
+      setProfileImagePreview(URL.createObjectURL(file));
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
+      if (profileImage) {
+        // First upload the image if it exists
+        await candidateService.uploadProfilePicture(profileImage);
+      }
       await candidateService.updateProfile(formData);
       await refreshProfile();
       setSuccess(true);
@@ -84,13 +99,44 @@ export default function ProfilePage() {
 
   if (!profile) return null;
 
+  const profileImageUrl = profileImagePreview 
+    ? profileImagePreview 
+    : profile.profile_picture 
+      ? `http://localhost:8000${profile.profile_picture}` 
+      : profile.avatar_url;
+
   return (
     <DashboardLayout>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-4xl mx-auto space-y-6">
         <div className="glass-panel p-8">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-3xl font-bold text-white">Your Profile</h1>
-            {success && <span className="text-emerald-400 font-medium">Saved Successfully!</span>}
+          <div className="flex justify-between items-center mb-8 border-b border-dark-border pb-6">
+            <div className="flex items-center gap-6">
+              <div 
+                className="relative w-24 h-24 rounded-full bg-dark-card border-2 border-primary-500/50 flex items-center justify-center overflow-hidden cursor-pointer group shadow-lg"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {profileImageUrl ? (
+                  <img src={profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-10 h-10 text-gray-400 group-hover:text-primary-400 transition-colors" />
+                )}
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Camera className="w-8 h-8 text-white" />
+                </div>
+              </div>
+              <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleImageChange} 
+                accept="image/*" 
+                className="hidden" 
+              />
+              <div>
+                <h1 className="text-3xl font-bold text-white">Your Profile</h1>
+                <p className="text-gray-400 text-sm mt-1">Update your personal information and preferences.</p>
+              </div>
+            </div>
+            {success && <span className="text-emerald-400 font-medium bg-emerald-500/10 px-4 py-2 rounded-lg border border-emerald-500/20">Saved Successfully!</span>}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">

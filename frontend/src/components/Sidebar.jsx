@@ -26,6 +26,10 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
 
+  const profileImageUrl = profile?.profile_picture 
+    ? `http://localhost:8000${profile.profile_picture}` 
+    : profile?.avatar_url;
+
   return (
     <>
       {/* Mobile Overlay */}
@@ -80,6 +84,10 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                 ${isActive ? 'text-white bg-primary-500/10 border border-primary-500/20' : 'text-gray-400 hover:text-white hover:bg-white/5'}
               `}
               title={isDesktopCollapsed ? item.name : ""}
+              onClick={() => {
+                setIsOpen(false);
+                setIsHovered(false);
+              }}
             >
               {({ isActive }) => (
                 <>
@@ -102,9 +110,20 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
         {/* Bottom Profile Area */}
         <div className="p-4 border-t border-dark-border">
-          <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors cursor-pointer overflow-hidden">
-            <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center shrink-0 border border-gray-700">
-              <User className="w-5 h-5 text-gray-400" />
+          <div 
+            className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors cursor-pointer overflow-hidden"
+            onClick={() => {
+              navigate('/profile');
+              setIsOpen(false);
+              setIsHovered(false);
+            }}
+          >
+            <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center shrink-0 border border-gray-700 overflow-hidden">
+              {profileImageUrl ? (
+                <img src={profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-5 h-5 text-gray-400" />
+              )}
             </div>
             {(isOpen || isHovered) && (
               <div className="flex-1 min-w-0">

@@ -394,6 +394,9 @@ def candidate_profile_api(request):
     for field in updatable_fields:
         if field in data:
             setattr(profile, field, data[field])
+            
+    if 'profile_picture' in request.FILES:
+        profile.profile_picture = request.FILES['profile_picture']
     
     if 'skills' in data:
         profile.skills = data['skills']

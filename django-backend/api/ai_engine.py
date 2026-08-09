@@ -203,7 +203,7 @@ def rank_candidates_for_recruiter(search_query, candidate_list):
         # Sort by Career Intelligence Score descending by default
         ranked = sorted(candidate_list, key=lambda x: x.get("career_intelligence_score", 0), reverse=True)
         results = []
-        for c in ranked[:20]:
+        for c in ranked:
             c_copy = dict(c)
             base_score = max(70, c.get("career_intelligence_score", 70))
             results.append({
@@ -272,7 +272,7 @@ def rank_candidates_for_recruiter(search_query, candidate_list):
                 })
                 
             ranked.sort(key=lambda x: x["score"], reverse=True)
-            return ranked[:20]
+            return ranked
         except Exception as e:
             print("TF-IDF fallback:", e)
             
@@ -301,4 +301,4 @@ def rank_candidates_for_recruiter(search_query, candidate_list):
         })
         
     ranked.sort(key=lambda x: x["score"], reverse=True)
-    return ranked[:20]
+    return ranked

@@ -56,6 +56,10 @@ export default function Dashboard() {
   // onboarding_completed is returned in the profile.user nested object from the backend
   const isOnboardingComplete = profile.onboarding_completed || profile.user?.onboarding_completed;
 
+  const profileImageUrl = profile?.profile_picture 
+    ? `http://localhost:8000${profile.profile_picture}` 
+    : profile?.avatar_url;
+
   return (
     <DashboardLayout>
       {showBanner && !isOnboardingComplete && (
@@ -93,7 +97,11 @@ export default function Dashboard() {
           <div className="flex items-center gap-6">
             <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary-500 to-accent-purple p-1 shadow-premium-glow">
               <div className="w-full h-full rounded-full bg-dark-card flex items-center justify-center text-3xl font-black text-white overflow-hidden">
-                {profile.avatar_url ? <img src={profile.avatar_url} alt="avatar" /> : profile.first_name?.[0] || user?.email?.[0]?.toUpperCase()}
+                {profileImageUrl ? (
+                  <img src={profileImageUrl} alt="avatar" className="w-full h-full object-cover" />
+                ) : (
+                  profile.first_name?.[0] || user?.email?.[0]?.toUpperCase()
+                )}
               </div>
             </div>
             <div>
